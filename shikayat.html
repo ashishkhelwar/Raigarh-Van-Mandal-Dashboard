@@ -25,6 +25,7 @@ td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
 tbody tr:nth-child(even){background:var(--alt)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.tot td{font-weight:700;background:#eef3ec}
+tr.okrow td{background:rgba(46,160,90,.13)}.fs{display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px}.fs label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}.fs b{font-weight:600}
 .st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
 .st.ok{background:#e4f2ea;color:var(--ok)}.st.pend{background:#f8e3dc;color:var(--pend)}.st.tr{background:#f6ecd4;color:var(--tr)}.st.oth{background:#ecebe6;color:var(--soft)}
 .notes{font-size:12.5px;color:var(--soft);margin:8px 2px 0;padding-left:18px}
@@ -93,7 +94,7 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
   <div class="tabs" id="tabs"></div>
   <div class="bar">
     <input id="q" type="search" placeholder="खोजें — नाम, विषय, प्रकरण क्र.…">
-    <select id="fs"><option value="">सभी स्थिति</option></select>
+    <span id="fs" class="fs"></span>
     <span class="cnt" id="cnt"></span>
   </div>
   <div class="card"><div class="tw"><table id="lst"><tbody><tr><td class="msg">लोड हो रहा है…</td></tr></tbody></table></div></div>
@@ -134,7 +135,7 @@ function renderGoswara(R){
     `<tr class=tot><td>योग</td><td class=n>${T(1)}</td><td class=n>${T(2)}</td><td class=n>${T(3)}</td></tr></tbody>`;
   $("gosNotes").innerHTML=R.slice(3).map(r=>r.find(c=>c.trim().length>20)).filter(Boolean)
     .map(t=>"<li>"+esc(t.replace(/^\d+\.\s*/,""))+"</li>").join("");
-  document.querySelectorAll("#gos tr[data-g]").forEach(tr=>tr.onclick=()=>{if(!tr.dataset.g)return;cur=tr.dataset.g;$("q").value="";$("fs").value="";drawTabs();fillStatus();drawList();markSel()});
+  document.querySelectorAll("#gos tr[data-g]").forEach(tr=>tr.onclick=()=>{if(!tr.dataset.g)return;cur=tr.dataset.g;$("q").value="";drawTabs();fillStatus();drawList();markSel()});
   markSel();
 }
 function markSel(){document.querySelectorAll("#gos tr[data-g]").forEach(tr=>tr.classList.toggle("sel",tr.dataset.g===cur))}
@@ -162,18 +163,26 @@ function clean(R){
   return{head:keep.map(i=>hdr[i]),rows,si:keep.indexOf(si)};
 }
 function drawTabs(){$("tabs").innerHTML=TABLIST().map(([l,g])=>`<button class="tab${g===cur?" on":""}" data-g="${g}">${esc(l)}<span class=c>${DATA[g]?DATA[g].rows.length:"…"}</span></button>`).join("");
-  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{cur=b.dataset.g;$("q").value="";$("fs").value="";drawTabs();fillStatus();drawList();markSel()})}
-function fillStatus(){const d=DATA[cur];const opts=d&&d.si>=0?[...new Set(d.rows.map(r=>statusOf(r[d.si])[0]).filter(Boolean))]:[];
-  $("fs").innerHTML='<option value="">सभी स्थिति</option>'+opts.map(o=>`<option>${esc(o)}</option>`).join("")}
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{cur=b.dataset.g;$("q").value="";drawTabs();fillStatus();drawList();markSel()})}
+// स्थिति फ़िल्टर – चेकबॉक्स; डिफ़ॉल्ट केवल "लंबित"
+const SEL=new Set(["लंबित"]);
+function fillStatus(){const d=DATA[cur];const opts=d&&d.si>=0?[...new Set(d.rows.map(r=>statusOf(r[d.si])[0]||"—"))]:[];
+  const ord=o=>["लंबित","निराकृत","अंतरित"].indexOf(o)+1||9;opts.sort((a,b)=>ord(a)-ord(b)||a.localeCompare(b));
+  const n=o=>d.rows.filter(r=>(statusOf(r[d.si])[0]||"—")===o).length;
+  $("fs").innerHTML=opts.length?'<b>स्थिति:</b>'+opts.map(o=>`<label><input type=checkbox value="${esc(o)}"${SEL.has(o)?" checked":""}> ${esc(o)} (${n(o)})</label>`).join("")+
+    '<label><input type=checkbox id="fsAll"> सभी</label>':"";
+  $("fs").querySelectorAll("input[value]").forEach(c=>c.onchange=()=>{c.checked?SEL.add(c.value):SEL.delete(c.value);syncAll();drawList()});
+  const all=$("fsAll");if(all){all.onchange=()=>{$("fs").querySelectorAll("input[value]").forEach(c=>{c.checked=all.checked;all.checked?SEL.add(c.value):SEL.delete(c.value)});drawList()};syncAll()}}
+function syncAll(){const a=$("fsAll");if(a)a.checked=[...$("fs").querySelectorAll("input[value]")].every(c=>c.checked)}
 function drawList(){const d=DATA[cur];if(!d){$("lst").innerHTML='<tbody><tr><td class=msg>लोड हो रहा है…</td></tr></tbody>';return}
-  const q=$("q").value.trim().toLowerCase(),fsv=$("fs").value;
-  const rows=d.rows.filter(r=>(!q||r.join(" ").toLowerCase().includes(q))&&(!fsv||statusOf(r[d.si])[0]===fsv));
+  const q=$("q").value.trim().toLowerCase();
+  const rows=d.rows.filter(r=>(!q||r.join(" ").toLowerCase().includes(q))&&(d.si<0||SEL.has(statusOf(r[d.si])[0]||"—")));
   $("cnt").textContent=`${rows.length} / ${d.rows.length} प्रकरण`;
   $("lst").innerHTML="<thead><tr>"+d.head.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr></thead><tbody>"+
-    (rows.length?rows.map(r=>"<tr>"+r.map((c,i)=>{if(i===d.si&&c){const[s,k]=statusOf(c);return`<td><span class="st ${k}" title="${esc(c)}">${esc(s.length>40?s.slice(0,40)+"…":s)}</span></td>`}
+    (rows.length?rows.map(r=>"<tr"+(d.si>=0&&statusOf(r[d.si])[1]==="ok"?' class="okrow"':"")+">"+r.map((c,i)=>{if(i===d.si&&c){const[s,k]=statusOf(c);return`<td><span class="st ${k}" title="${esc(c)}">${esc(s.length>40?s.slice(0,40)+"…":s)}</span></td>`}
       return`<td>${esc(c)}</td>`}).join("")+"</tr>").join(""):'<tr><td class=msg colspan=20>कोई प्रकरण नहीं</td></tr>')+"</tbody>";
 }
-$("q").oninput=drawList;$("fs").onchange=drawList;
+$("q").oninput=drawList;
 
 drawTabs();
 Promise.all([load(GOSWARA_GID).then(renderGoswara),
