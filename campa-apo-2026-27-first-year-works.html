@@ -212,9 +212,8 @@ const PUR_ORDERS=[
 "1367 OA": 161,
 "खसरा 244/1,2 (राजस्व)": 364
 }
-}
-];
-const PUR_TENDER={"चैनलिंक जाली (4 मि.मी. GI तार, 1.6 मी.)": "निविदा 15.10.2026 प्रक्रियाधीन (1007 RF को छोड़कर)", "सीमेंट कंक्रीट 1:2:4 (सीमेंट, रेत, गिट्टी)": "निविदा 15.10.2026 प्रक्रियाधीन (1007/1010 RF को छोड़कर)", "उपजाऊ मिट्टी – गड्ढों की 50% मिट्टी बदलना": "निविदा प्रगतिरत – खुलने की तिथि 11.12.2026"};
+}, { "no": "4553", "dt": "03.11.2026", "firm": "M/s J K Construction, कोरबा", "gem": "GEMC-511687779438615", "item": "सीमेंट कंक्रीट 1:2:4 (सीमेंट, रेत, गिट्टी)", "part": "PPC सीमेंट (J K Lakshmi)", "unit": "बैग", "rate": 248.46, "by": "02.12.2026", "paid": 0, "alloc": { "1163 PF": 141, "1161 PF": 386, "1235 PF": 204, "1367 OA": 62, "खसरा 244/1,2 (राजस्व)": 140 }, "note": "कुल आदेश 2,808 बैग – शेष खुले कुओं के कवर हेतु; आदेश में 1367 OA को 1167 OA लिखा" }, { "no": "4846", "dt": "18.11.2026", "firm": "J. P. and Brothers, कोरबा", "gem": "GEMC-511687755081246", "item": "सीमेंट कंक्रीट 1:2:4 (सीमेंट, रेत, गिट्टी)", "part": "रिवर बेड रेत", "unit": "घ.मी.", "rate": 1011, "by": "01.12.2026", "paid": 0, "alloc": { "1163 PF": 10.08, "1161 PF": 27.60, "1235 PF": 14.60, "1367 OA": 4.46, "खसरा 244/1,2 (राजस्व)": 10.00 }, "note": "कुल आदेश 292 घ.मी. – शेष खुले कुओं के कवर हेतु" }, { "no": "4861", "dt": "19.11.2026", "firm": "R K Enterprises, भिलाई", "gem": "GEMC-511687752227035", "item": "सीमेंट कंक्रीट 1:2:4 (सीमेंट, रेत, गिट्टी)", "part": "गिट्टी 20 + 40 मि.मी.", "unit": "बैग", "rate": 55.5, "by": "04.12.2026", "paid": 0, "alloc": { "1163 PF": 575, "1161 PF": 2136, "1235 PF": 834, "1367 OA": 253, "खसरा 244/1,2 (राजस्व)": 566 }, "note": "कुल आदेश 7,851 बैग – शेष खुले कुओं के कवर हेतु; आदेश में 1367 OA को 1167 OA लिखा" } ];
+const PUR_TENDER={"चैनलिंक जाली (4 मि.मी. GI तार, 1.6 मी.)": "निविदा 15.10.2026 प्रक्रियाधीन (1007 RF को छोड़कर)", "सीमेंट कंक्रीट 1:2:4 (सीमेंट, रेत, गिट्टी)": "1007/1010 RF को छोड़कर – सामग्री आदेश जारी", "उपजाऊ मिट्टी – गड्ढों की 50% मिट्टी बदलना": "निविदा प्रगतिरत – खुलने की तिथि 11.12.2026"};
 (function(){
 const F=(v,d)=>v==null||v===''?'':Number(v).toLocaleString('en-IN',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
 const RS=v=>'₹'+F(Math.round(v)), $=id=>document.getElementById(id);
@@ -223,26 +222,26 @@ const sites=[...new Set(PUR_EST.flatMap(([n,c])=>Object.keys(c)))];
 let T={e:0,o:0,p:0,eo:0}; const bySite={}; sites.forEach(k=>bySite[k]={e:0,o:0,p:0});
 const items=PUR_EST.map(([n,c])=>{
   const eQ=Object.values(c).reduce((s,x)=>s+(x[0]||0),0), u=(Object.values(c).find(x=>x[1])||[0,''])[1], eA=Object.values(c).reduce((s,x)=>s+x[2],0);
-  let oQ=0,oA=0,eo=0,pd=0; const refs=[];
+  let oQ=0,oA=0,eo=0,pd=0,part=0; const refs=[];
   PUR_ORDERS.filter(o=>o.item===n).forEach(o=>{let q=0;Object.entries(o.alloc).forEach(([k,v])=>{const e=c[k];q+=v;const a=v*o.rate;oA+=a;
-      if(e){eo+=e[2]*v/e[0];bySite[k].o+=a}}); oQ+=q; const ov=q*o.rate; pd+=o.paid||0; refs.push(o.no+' दि. '+o.dt);
+      if(e){eo+=o.part?a:e[2]*v/e[0];bySite[k].o+=a}}); if(!o.part)oQ+=q; else part=1; const ov=q*o.rate; pd+=o.paid||0; refs.push(o.no+' दि. '+o.dt);
       Object.entries(o.alloc).forEach(([k,v])=>bySite[k].p+=(o.paid||0)*v/q)});
   Object.entries(c).forEach(([k,x])=>bySite[k].e+=x[2]);
   T.e+=eA;T.o+=oA;T.p+=pd;T.eo+=eo;
-  const st=refs.length?(oQ>=eQ?'<span class="st ok">आदेश पूर्ण</span>':'<span class="st ok">आंशिक आदेश</span>')+'<br><small>'+refs.join(', ')+'</small>':(PUR_TENDER[n]?'<span class="st ok">'+PUR_TENDER[n]+'</span>':'<span class="st no">निविदा/आदेश शेष</span>');
-  return {n,eQ,u,eA,oQ,oA,eo,pd,st};
+  const st=refs.length?(!part&&oQ>=eQ?'<span class="st ok">आदेश पूर्ण</span>':'<span class="st ok">आंशिक आदेश</span>')+'<br><small>'+refs.join(', ')+'</small>':(PUR_TENDER[n]?'<span class="st ok">'+PUR_TENDER[n]+'</span>':'<span class="st no">निविदा/आदेश शेष</span>');
+  return {n,eQ,u,eA,oQ,oA,eo,pd,st,part};
 }).sort((a,b)=>b.oA-a.oA||b.eA-a.eA);
 const K=[['प्राक्कलन – क्रय मदें',RS(T.e),items.length+' मदें',''],['आदेश जारी (प्रतिबद्ध व्यय)',RS(T.o),(T.o/T.e*100).toFixed(1)+'% · '+PUR_ORDERS.length+' आदेश','g'],
   ['भुगतान',RS(T.p),T.p?'':'अभी कोई देयक भुगतान नहीं',''],['शेष राशि',RS(T.e-T.o),(100-T.o/T.e*100).toFixed(1)+'% प्राक्कलन','r'],['आदेशित मात्रा पर बचत',RS(T.eo-T.o),'प्राक्कलन '+RS(T.eo)+' के विरुद्ध','g']];
 $('pvK').innerHTML=K.map(k=>'<div class="'+k[3]+'"><span>'+k[0]+'</span><b>'+k[1]+'</b><span>'+k[2]+'</span></div>').join('');
 $('pvI').innerHTML='<tr><th>क्र.</th><th>क्रय मद</th><th>प्राक्कलन मात्रा</th><th>प्राक्कलन राशि (₹)</th><th>आदेशित मात्रा</th><th>आदेश राशि (₹)</th><th>भुगतान (₹)</th><th>शेष मात्रा</th><th>शेष राशि (₹)</th><th>बचत (₹)</th><th>स्थिति</th></tr>'+
- items.map((x,i)=>'<tr><td class="n">'+(i+1)+'</td><td>'+x.n+'</td><td class="n">'+(x.eQ?F(x.eQ,x.eQ%1?3:0)+' '+x.u:'–')+'</td><td class="n"'+(G(x.oA,x.eA)?EQ:'')+'>'+F(x.eA)+'</td><td class="n">'+(x.oQ?F(x.oQ)+' '+x.u:'–')+'</td><td class="n'+(x.oA?' pos':'')+'"'+(G(x.oA,x.eA)?EQ:'')+'>'+(x.oA?F(x.oA,2):'–')+'</td><td class="n">'+(x.pd?F(x.pd,2):'–')+'</td><td class="n">'+(x.eQ?F(x.eQ-x.oQ,(x.eQ-x.oQ)%1?3:0)+' '+x.u:'–')+'</td><td class="n"><b>'+F(x.eA-x.oA,2)+'</b></td><td class="n">'+(x.oA?F(x.eo-x.oA,2):'–')+'</td><td>'+x.st+'</td></tr>').join('')+
+ items.map((x,i)=>'<tr><td class="n">'+(i+1)+'</td><td>'+x.n+'</td><td class="n">'+(x.eQ?F(x.eQ,x.eQ%1?3:0)+' '+x.u:'–')+'</td><td class="n"'+(G(x.oA,x.eA)?EQ:'')+'>'+F(x.eA)+'</td><td class="n">'+(x.oQ?F(x.oQ)+' '+x.u:x.part?'<small>सीमेंट/रेत/गिट्टी – अलग इकाई</small>':'–')+'</td><td class="n'+(x.oA?' pos':'')+'"'+(G(x.oA,x.eA)?EQ:'')+'>'+(x.oA?F(x.oA,2):'–')+'</td><td class="n">'+(x.pd?F(x.pd,2):'–')+'</td><td class="n">'+(x.eQ&&!x.part?F(x.eQ-x.oQ,(x.eQ-x.oQ)%1?3:0)+' '+x.u:'–')+'</td><td class="n"><b>'+F(x.eA-x.oA,2)+'</b></td><td class="n">'+(x.oA?F(x.eo-x.oA,2):'–')+'</td><td>'+x.st+'</td></tr>').join('')+
  '<tr class="tot"><td colspan="3">योग</td><td class="n">'+F(T.e)+'</td><td></td><td class="n">'+F(T.o,2)+'</td><td class="n">'+F(T.p,2)+'</td><td></td><td class="n">'+F(T.e-T.o,2)+'</td><td class="n">'+F(T.eo-T.o,2)+'</td><td></td></tr>';
 $('pvS').innerHTML='<tr><th>स्थल</th><th>क्रय प्राक्कलन (₹)</th><th>आदेश राशि (₹)</th><th>भुगतान (₹)</th><th>शेष राशि (₹)</th><th>आदेश %</th></tr>'+
  sites.map(k=>{const b=bySite[k];return '<tr><td>'+k+'</td><td class="n"'+(G(b.o,b.e)?EQ:'')+'>'+F(b.e)+'</td><td class="n"'+(G(b.o,b.e)?EQ:'')+'>'+(b.o?F(b.o,2):'–')+'</td><td class="n">'+(b.p?F(b.p,2):'–')+'</td><td class="n"><b>'+F(b.e-b.o,2)+'</b></td><td class="n">'+(b.e?(b.o/b.e*100).toFixed(1):'0.0')+'%</td></tr>'}).join('')+
  '<tr class="tot"><td>योग</td><td class="n">'+F(T.e)+'</td><td class="n">'+F(T.o,2)+'</td><td class="n">'+F(T.p,2)+'</td><td class="n">'+F(T.e-T.o,2)+'</td><td class="n">'+(T.o/T.e*100).toFixed(1)+'%</td></tr>';
 $('pvO').innerHTML='<tr><th>आदेश क्र./दिनांक</th><th>फर्म · GeM अनुबंध</th><th>मद</th><th>स्थल – मात्रा</th><th>दर (₹)</th><th>राशि (₹)</th><th>प्रदाय तिथि तक</th><th>भुगतान (₹)</th></tr>'+
- PUR_ORDERS.map(o=>{const q=Object.values(o.alloc).reduce((s,v)=>s+v,0);return '<tr><td>'+o.no+'<br><small>'+o.dt+'</small></td><td>'+o.firm+'<br><small class="mut">'+o.gem+'</small></td><td>'+o.item+'</td><td>'+Object.entries(o.alloc).map(([k,v])=>k+' – '+F(v)).join('<br>')+'<br><b>कुल '+F(q)+'</b></td><td class="n">'+F(o.rate,2)+'</td><td class="n">'+F(q*o.rate,2)+'</td><td>'+o.by+'</td><td class="n">'+(o.paid?F(o.paid,2):'–')+'</td></tr>'}).join('')+
+ PUR_ORDERS.map(o=>{const q=Object.values(o.alloc).reduce((s,v)=>s+v,0);return '<tr><td>'+o.no+'<br><small>'+o.dt+'</small></td><td>'+o.firm+'<br><small class="mut">'+o.gem+'</small></td><td>'+o.item+(o.part?'<br><b>'+o.part+'</b>':'')+(o.note?'<br><small class="mut">'+o.note+'</small>':'')+'</td><td>'+Object.entries(o.alloc).map(([k,v])=>k+' – '+F(v,v%1?2:0)).join('<br>')+'<br><b>कुल '+F(q,q%1?2:0)+(o.unit?' '+o.unit:'')+'</b></td><td class="n">'+F(o.rate,2)+'</td><td class="n">'+F(q*o.rate,2)+'</td><td>'+o.by+'</td><td class="n">'+(o.paid?F(o.paid,2):'–')+'</td></tr>'}).join('')+
  '<tr class="tot"><td colspan="5">योग</td><td class="n">'+F(T.o,2)+'</td><td></td><td class="n">'+F(T.p,2)+'</td></tr>';
 })();
 </script>
