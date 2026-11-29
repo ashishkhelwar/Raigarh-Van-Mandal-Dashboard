@@ -414,6 +414,18 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
       <div class="card-foot"><a class="open" data-open="campa25" target="_blank" rel="noopener">CAMPA APO 2025-26 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </article>
 
+    <!-- 2A · CAMPA APO 2025-26 — site-wise works (allocation / expenditure sheet) -->
+    <article class="card" data-kind="static" data-reg="campa25w"
+      data-search="campa apo 2025-26 site wise works स्थलवार कार्य plantation expenditure allocated expended balance आवंटन व्यय शेष first second year प्रथम द्वितीय वर्ष ca natwarpur chakradharpur gudgahan kachkoba sonbarsa 1194 dumarmuda 1017 tx line safety zone purchase क्रय">
+      <div class="spine"></div>
+      <div class="card-body">
+        <div class="folio"><span class="no">Folio II-A</span><span class="badge static">Static register</span></div><span class="badge new deva" style="margin:0 0 6px;display:inline-block">नया · 29.11.2026</span>
+        <h3 class="deva">कैम्पा APO 2025-26 – स्थलवार कार्य<span class="hi">27 sites &middot; Year 1 &amp; 2 &middot; Allocated · Expended · Balance &middot; Work-head × site · Purchase</span></h3>
+        <div class="upd deva">कुल आवंटन <b>₹1505.58 लाख</b> · व्यय ₹60.18 लाख · शेष ₹1445.40 लाख</div>
+      </div>
+      <div class="card-foot"><a class="open" data-open="campa25w" target="_blank" rel="noopener"><span class="deva">स्थलवार कार्य 2025-26</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </article>
+
     <!-- 3 · CAMPA APO 2026-27 (current year · live) -->
     <article class="card" data-kind="live" data-reg="campa26"
       data-search="campa apo 2026-27 annual plan of operations activity wise progress expenditure compensatory afforestation fund व्यय स्वीकृत budget range live google sheet current year">
@@ -610,6 +622,10 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
           <td class="q"><b>CAMPA APO</b> <b>range-wise</b> progress or expenditure for <b>2025-26</b> (previous year)</td>
           <td class="go"><a data-open="campa25"><span class="fno">II ·</span> CAMPA APO 2025-26</a></td>
         </tr>
+        <tr data-search="campa apo 2025-26 site wise works allocation expenditure balance plantation first second year स्थलवार कार्य आवंटन व्यय शेष purchase">
+          <td class="q"><b>CAMPA APO 2025-26</b> — <b>site-wise works</b> (Year 1 &amp; 2): allocation, expenditure &amp; balance, purchase items</td>
+          <td class="go"><a data-open="campa25w"><span class="fno">II-A ·</span> <span class="deva">स्थलवार कार्य 2025-26</span></a></td>
+        </tr>
         <tr data-search="campa apo activity head wise progress expenditure spending afforestation fund plan operations 2026-27 current year live">
           <td class="q"><b>CAMPA APO</b> <b>activity-wise</b> progress or expenditure for the <b>current year (2026-27)</b></td>
           <td class="go"><a data-open="campa26"><span class="fno">III ·</span> CAMPA APO 2026-27</a></td>
@@ -724,6 +740,7 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
 const REGISTER_LINKS = {
   fca:        "./fca-diversions.html",
   campa25:    "./campa-apo-2025-26.html",
+  campa25w:   "./campa-apo-2025-26-site-works.html",
   campa26:    "./campa-apo-2026-27.html",
   campa26w:   "./campa-apo-2026-27-first-year-works.html",
   avifauna:   "./avifauna-2026-27.html",
@@ -744,7 +761,7 @@ const REGISTER_LINKS = {
 
 /* Friendly names for the banner */
 const REG_NAMES = {
-  fca:"FCA Diversion Cases", campa25:"CAMPA APO 2025-26", campa26:"CAMPA APO 2026-27", campa26w:"CAMPA APO 2026-27 – प्रथम वर्ष कार्य", avifauna:"Avi Fauna Development 2026-27", campaf7:"CAMPA Form 7 and Form 14",
+  fca:"FCA Diversion Cases", campa25:"CAMPA APO 2025-26", campa25w:"CAMPA APO 2025-26 – स्थलवार कार्य", campa26:"CAMPA APO 2026-27", campa26w:"CAMPA APO 2026-27 – प्रथम वर्ष कार्य", avifauna:"Avi Fauna Development 2026-27", campaf7:"CAMPA Form 7 and Form 14",
   regular:"Regular Head व्यय", regmon:"Regular APO 2026-27 – Project Monitor", plantation:"Plantation & Nursery",
   material:"Material Purchase", court:"Court Cases", production:"Production", shikayat:"शिकायत पंजी", vyay3:"व्यय-III समेकित निधि", jfmbal:"वन प्रबंधन समिति बजट", nursery:"रोपणी निगरानी", gem:"जेम पंजी", project:"Project Preparation"
 };
