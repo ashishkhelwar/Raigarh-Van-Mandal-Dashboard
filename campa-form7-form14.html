@@ -86,7 +86,8 @@ const status=w=>{if(w.f7s==null)return"nf";if(Math.abs(w.f7s-w.sanc)>1000)return
 W.forEach(w=>w.s=status(w));
 const badge=k=>`<span class="st ${ST[k][0]}">${ST[k][1]}</span>`;
 const COLS=`<th class="n">APO स्वीकृत</th><th class="n">${PREV} तक व्यय</th><th class="n">${AS} में व्यय</th><th class="n">कुल व्यय (फॉर्म 7)</th><th class="n">शेष</th><th class="n">उपयोग %</th>`;
-const cells=xs=>{const s=sum(xs,"sanc"),t=sum(xs,"tot");return `<td class="n">${L(s)}</td><td class="n">${L(sum(xs,"last"))}</td><td class="n">${L(sum(xs,"cur"))}</td><td class="n">${L(t)}</td><td class="n">${L(s-t)}</td><td class="n">${pc(t,s)}</td>`};
+const EQS="background:#D3ECDB;color:#1E6B3A;font-weight:700";
+const cells=xs=>{const s=sum(xs,"sanc"),t=sum(xs,"tot"),g=xs.length===1&&s>0&&t>0&&Math.abs(s-t)<=1000?` style="${EQS}" title="व्यय ≈ स्वीकृत (±₹1,000)"`:"";return `<td class="n"${g}>${L(s)}</td><td class="n">${L(sum(xs,"last"))}</td><td class="n">${L(sum(xs,"cur"))}</td><td class="n"${g}>${L(t)}</td><td class="n">${L(s-t)}</td><td class="n">${pc(t,s)}</td>`};
 const tname={};W.forEach(w=>{(tname[w.apo]??={})[w.tn]??=w.table});
 
 $("#src").innerHTML=`स्थिति: <b>${AS}</b> तक · फॉर्म 7: ${esc(D.f7file)} · राशि ₹ लाख में · <b>Data updated: ${UPDATED}</b>`;
