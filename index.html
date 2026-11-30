@@ -596,6 +596,18 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
       <div class="card-foot"><a class="open" data-open="gem" target="_blank" rel="noopener"><span class="deva">जेम पंजी</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </article>
 
+    <!-- 14 · GIS Monitoring System -->
+    <article class="card" data-kind="live" data-reg="gis"
+      data-search="gis monitoring system map satellite sentinel landsat forest change alert encroachment illegal felling construction fire firms elephant hec plantation boundary kml campa beats patrolling compartment diverted land जीआईएस मानचित्र उपग्रह अतिक्रमण अवैध कटाई वन अग्नि हाथी वृक्षारोपण बीट गश्त">
+      <div class="spine"></div>
+      <div class="card-body">
+        <div class="folio"><span class="no">Folio XIV</span><span class="badge live">Live · Satellite</span></div>
+        <h3>GIS Monitoring System<span class="hi">Encroachment · Felling · Fire · Elephant · Plantations · Beats · All layers</span></h3>
+        <div class="upd deva">उपग्रह आधारित वन परिवर्तन चेतावनी (साप्ताहिक) · 88 वृक्षारोपण सीमाएँ · कक्ष / बीट / परिक्षेत्र मानचित्र</div>
+      </div>
+      <div class="card-foot"><a class="open" data-open="gis" target="_blank" rel="noopener">GIS Monitoring System <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </article>
+
     <!-- 12 · Project Preparation -->
     <article class="card dim" data-kind="wait" data-reg="project"
       data-search="project preparation परियोजना तैयारी dpr proposal scoped coming soon planning">
@@ -654,6 +666,10 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
         <tr data-search="plantation site species nursery stock progress expenditure seedling afforestation">
           <td class="q">A <b>plantation site, species, nursery stock</b>, plantation progress or expenditure</td>
           <td class="go"><a data-open="plantation"><span class="fno">V ·</span> Plantation &amp; Nursery</a></td>
+        </tr>
+        <tr data-search="gis map satellite forest change alert encroachment felling construction fire elephant plantation boundary kml compartment beat diverted land">
+          <td class="q">Where a <b>forest change, fire, elephant incident or plantation boundary</b> is on the map; compartment, beat or diverted land</td>
+          <td class="go"><a data-open="gis"><span class="fno">XIV ·</span> GIS Monitoring System</a></td>
         </tr>
         <tr data-search="material procurement purchase item category supply store 2025-26">
           <td class="q">A <b>material / procurement item</b> by category (2025-26)</td>
@@ -757,6 +773,7 @@ const REGISTER_LINKS = {
   jfmbal:     "./expenditure-iii.html#jfmbal",
   nursery:    "./nursery-monitoring.html",
   gem:        "./gem-ledger.html",
+  gis:        "https://72.61.174.147:8443/",   /* GIS Monitoring System on the DFO VPS (login required) */
   project:    ""   /* Project Preparation — not built yet */
 };
 
@@ -764,7 +781,7 @@ const REGISTER_LINKS = {
 const REG_NAMES = {
   fca:"FCA Diversion Cases", campa25:"CAMPA APO 2025-26", campa25w:"CAMPA APO 2025-26 – स्थलवार कार्य", campa26:"CAMPA APO 2026-27", campa26w:"CAMPA APO 2026-27 – प्रथम वर्ष कार्य", avifauna:"Avi Fauna Development 2026-27", campaf7:"CAMPA Form 7 and Form 14",
   regular:"Regular Head व्यय", regmon:"Regular APO 2026-27 – Project Monitor", plantation:"Plantation & Nursery",
-  material:"Material Purchase", court:"Court Cases", production:"Production", shikayat:"शिकायत पंजी", vyay3:"व्यय-III समेकित निधि", jfmbal:"वन प्रबंधन समिति बजट", nursery:"रोपणी निगरानी", gem:"जेम पंजी", project:"Project Preparation"
+  material:"Material Purchase", court:"Court Cases", production:"Production", shikayat:"शिकायत पंजी", vyay3:"व्यय-III समेकित निधि", jfmbal:"वन प्रबंधन समिति बजट", nursery:"रोपणी निगरानी", gem:"जेम पंजी", gis:"GIS Monitoring System", project:"Project Preparation"
 };
 
 (function(){
