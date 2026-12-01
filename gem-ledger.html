@@ -21,7 +21,7 @@
     --sheet:#fdfbf4;          /* the register sheet */
     --ink:#1c1b17;
     --ink-soft:#4c483f;
-    --ink-faint:#7e7a6b;
+    --ink-faint:#6a6658;
     --rule:#cbc5b3;           /* printed ruling */
     --rule-strong:#8d8779;    /* heavy ruling, outer border */
     --margin-red:#a4402f;     /* the margin rule */
@@ -41,7 +41,7 @@
       --sheet:#1c1a16;
       --ink:#ece7da;
       --ink-soft:#b3ac9c;
-      --ink-faint:#807a6a;
+      --ink-faint:#9a947f;
       --rule:#36322a;
       --rule-strong:#544e42;
       --margin-red:#b8574a;
@@ -61,7 +61,7 @@
     --sheet:#1c1a16;
     --ink:#ece7da;
     --ink-soft:#b3ac9c;
-    --ink-faint:#807a6a;
+    --ink-faint:#9a947f;
     --rule:#36322a;
     --rule-strong:#544e42;
     --margin-red:#b8574a;
@@ -130,7 +130,7 @@
     padding:8px 16px 9px; cursor:pointer; margin-bottom:-1px;
   }
   .view-tab .vt-en{
-    font-family:"IBM Plex Mono",monospace; font-size:9px; font-weight:600;
+    font-family:"IBM Plex Mono",monospace; font-size:10.5px; font-weight:600;
     letter-spacing:.06em; text-transform:uppercase; display:block; margin-top:1px;
   }
   .view-tab:hover{ color:var(--ink); }
@@ -161,7 +161,7 @@
   tr.bid-moved td{ color:var(--ink-faint); }
   tr.bid-moved .moved-note{
     display:block; font-family:"Noto Sans Devanagari","IBM Plex Sans",sans-serif;
-    font-size:10px; font-weight:600; color:var(--wo); margin-top:2px;
+    font-size:11px; font-weight:600; color:var(--wo); margin-top:2px;
   }
   tr.bid-moved .moved-note b{ font-family:"IBM Plex Mono",monospace; font-weight:600; }
   tr.bid-moved .moved-note a{ color:var(--wo); text-decoration:underline; text-underline-offset:2px; }
@@ -237,10 +237,10 @@
     padding:5px 10px; cursor:pointer; border-radius:0; line-height:1.3;
   }
   .purpose-tab .pt-en{
-    font-family:"IBM Plex Mono",monospace; font-size:9px; font-weight:600;
+    font-family:"IBM Plex Mono",monospace; font-size:10.5px; font-weight:600;
     letter-spacing:.05em; text-transform:uppercase; margin-left:5px; opacity:.7;
   }
-  .purpose-tab .pt-n{ font-family:"IBM Plex Mono",monospace; font-size:10px; font-weight:500; margin-left:6px; opacity:.7; }
+  .purpose-tab .pt-n{ font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:500; margin-left:6px; opacity:.7; }
   .purpose-tabs .pt-title{
     align-self:center; min-width:7.5em; font-size:11px; color:var(--ink-faint);
     font-family:"Noto Sans Devanagari","IBM Plex Sans",sans-serif;
@@ -262,7 +262,7 @@
     font-family:"Noto Sans Devanagari","IBM Plex Sans",sans-serif;
   }
   .col-toggles input{ margin:0; accent-color:var(--ink); }
-  .col-toggles .ct-en{ font-family:"IBM Plex Mono",monospace; font-size:9.5px; color:var(--ink-faint); }
+  .col-toggles .ct-en{ font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--ink-faint); }
   table.register.hide-date [data-col="date"],
   table.register.hide-contract [data-col="contract"],
   table.register.hide-mode [data-col="mode"]{ display:none; }
@@ -282,7 +282,7 @@
     font-size:12px; font-weight:600; color:var(--ink); display:block;
   }
   table.register th .th-en{
-    font-size:9.5px; font-weight:600; letter-spacing:.07em; text-transform:uppercase;
+    font-size:10.5px; font-weight:600; letter-spacing:.07em; text-transform:uppercase;
     color:var(--ink-faint); display:block; margin-top:1px;
   }
   table.register th:hover .th-en{ color:var(--ink); }
@@ -309,7 +309,7 @@
      reference onto its own line so the column stays one number wide. */
   .col-contract{ font-family:"IBM Plex Mono",monospace; font-size:11px; width:1%; white-space:nowrap; }
   .contract-ref{
-    display:block; font-family:"Noto Sans Devanagari","IBM Plex Sans",sans-serif; font-size:8.5px;
+    display:block; font-family:"Noto Sans Devanagari","IBM Plex Sans",sans-serif; font-size:10.5px;
     color:var(--ink-faint); margin-top:2px; line-height:1.4;
   }
   /* the parent contract number gets its own unbroken line — a hyphen must not
@@ -331,12 +331,12 @@
   tr.has-wo:nth-child(even) td{ background:var(--wo-tint-alt) !important; }
   tr.has-wo .col-sl{ border-right-color:var(--wo) !important; }
   .wo-mark{
-    display:block; font-size:9.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+    display:block; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
     color:var(--wo); margin-top:2px;
   }
 
-  .wo-pending{ color:var(--warn); font-weight:700; font-size:10px; letter-spacing:.03em; }
-  .wo-done{ color:var(--good); font-size:10px; letter-spacing:.03em; }
+  .wo-pending{ color:var(--warn); font-weight:700; font-size:11px; letter-spacing:.03em; }
+  .wo-done{ color:var(--good); font-size:11px; letter-spacing:.03em; }
 
   /* निरस्त / अस्वीकृत अनुबंध — struck in red, kept on the register */
   tr.voided .mat-name,
@@ -353,7 +353,7 @@
   tr.voided td{ color:var(--void); }
   tr.voided .col-sl{ border-right-color:var(--void) !important; }
   .void-mark{
-    display:block; font-size:9.5px; font-weight:700; letter-spacing:.05em;
+    display:block; font-size:10.5px; font-weight:700; letter-spacing:.05em;
     text-transform:uppercase; color:var(--void); margin-top:2px;
     text-decoration:none;
   }
@@ -414,18 +414,18 @@
   .sign-inner{ text-align:center; min-width:230px; }
   .sign-rule{ border-top:1px solid var(--ink-faint); margin-bottom:5px; }
   .sign-inner .hi{ font-size:13px; font-weight:600; line-height:1.5; }
-  .sign-inner .en{ font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-top:2px; }
+  .sign-inner .en{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-top:2px; }
   .sheet-foot{
     margin-top:16px; padding-top:9px; border-top:1px solid var(--rule);
-    font-family:"IBM Plex Mono",monospace; font-size:10px; color:var(--ink-faint); text-align:center;
+    font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--ink-faint); text-align:center;
   }
 
   .pahad-head{ font-size:12.5px; padding:12px 0 10px; line-height:1.55; }
   .pahad-head .sm{ display:block; font-size:11px; color:var(--ink-faint); margin-top:3px; }
   .pahad-pend{ font-size:11.5px; color:var(--ink-soft); padding:10px 0 0; line-height:1.6; }
   .pahad-pend b{ color:var(--warn); }
-  #pahadTable .p-work{ display:block; font-size:10px; color:var(--ink-faint); }
-  #pahadTable .p-sub{ display:block; font-size:10px; color:var(--ink-faint); }
+  #pahadTable .p-work{ display:block; font-size:11px; color:var(--ink-faint); }
+  #pahadTable .p-sub{ display:block; font-size:11px; color:var(--ink-faint); }
   ::selection{ background:var(--hover); color:var(--ink); }
 
   /* ---------- Phone / narrow tablet ----------
@@ -438,12 +438,12 @@
     .sheet{ padding:14px 11px 16px; }
 
     .lh-office{ font-size:15px; line-height:1.3; }
-    .lh-office-en{ font-size:8.5px; letter-spacing:.06em; }
-    .lh-contact{ font-size:9px; margin-top:6px; padding-top:6px; }
+    .lh-office-en{ font-size:10.5px; letter-spacing:.06em; }
+    .lh-contact{ font-size:10.5px; margin-top:6px; padding-top:6px; }
     .reg-title{ margin:11px 0 3px; }
     .reg-title .hi{ font-size:14px; }
-    .reg-title h1{ font-size:9px; letter-spacing:.1em; }
-    .ref-strip{ font-size:10px; gap:4px; padding:7px 0; }
+    .reg-title h1{ font-size:10.5px; letter-spacing:.1em; }
+    .ref-strip{ font-size:11px; gap:4px; padding:7px 0; }
 
     .view-tab{ flex:1 1 0; padding:8px 6px 9px; font-size:12px; text-align:center; }
     .toolbar{ padding:10px 0 8px; gap:8px; }
@@ -452,7 +452,7 @@
     /* 16px keeps iOS from zooming the page when a field takes focus */
     .controls input[type=search], .controls select, .field-input,
     .move-box input, table.register input[type=date]{ font-size:16px; }
-    .meta-strip{ font-size:10px; gap:8px; }
+    .meta-strip{ font-size:11px; gap:8px; }
     .purpose-tab{ padding:7px 9px; }
     .purpose-tabs .pt-title{ flex-basis:100%; min-width:0; }
     .col-toggles{ gap:10px; font-size:11px; }
@@ -482,7 +482,7 @@
     table.register > tbody > tr > td::before{
       content:attr(data-label); flex:0 0 auto; text-align:left;
       font-family:"Noto Sans Devanagari","IBM Plex Sans",sans-serif;
-      font-size:9.5px; font-weight:600; letter-spacing:.03em;
+      font-size:10.5px; font-weight:600; letter-spacing:.03em;
       color:var(--ink-faint); white-space:nowrap;
     }
     table.register > tbody > tr > td:empty{ display:none; }
@@ -495,9 +495,9 @@
     /* क्र. — a small corner mark, not a row of its own */
     table.register > tbody > tr > td.col-sl{
       display:block; border:none; border-right:none !important; padding:0 0 2px;
-      text-align:left; font-size:9.5px; color:var(--ink-faint);
+      text-align:left; font-size:10.5px; color:var(--ink-faint);
     }
-    table.register > tbody > tr > td.col-sl::before{ content:"क्र. "; font-size:9.5px; }
+    table.register > tbody > tr > td.col-sl::before{ content:"क्र. "; font-size:10.5px; }
 
     /* सामग्री विवरण — the heading of the slip */
     table.register > tbody > tr > td.col-material{
@@ -509,7 +509,7 @@
     table.register > tbody > tr > td.col-contract,
     table.register > tbody > tr > td.col-seller,
     table.register > tbody > tr > td.col-contact{ text-align:right; }
-    .contract-ref{ font-size:8.5px; }
+    .contract-ref{ font-size:10.5px; }
 
     /* the कार्यादेश breakdown keeps its own grid and scrolls inside the slip */
     .wo-detail{ margin-top:6px; }
@@ -544,7 +544,7 @@
     .move-box input{ width:100%; }
 
     .sign-block{ justify-content:center; margin-top:20px; }
-    .sheet-foot{ font-size:9px; }
+    .sheet-foot{ font-size:10.5px; }
   }
 
   /* ---------- Print: it is a register, so let it print like one ---------- */
