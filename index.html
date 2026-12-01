@@ -31,7 +31,7 @@ body{
     radial-gradient(circle at 12% 8%, rgba(46,125,91,.05), transparent 42%),
     radial-gradient(circle at 88% 4%, rgba(184,134,11,.05), transparent 40%);
 }
-.wrap{max-width:1480px; margin:0 auto; padding:22px 24px 60px}
+.wrap{max-width:1440px; margin:0 auto; padding:22px 24px 60px}
 a{color:var(--forest); text-decoration:none}
 a:hover{text-decoration:underline}
 .deva{font-family:var(--deva)}
@@ -345,6 +345,7 @@ b.onclick=function(){scrollTo({top:0,behavior:"smooth"})};
 function u(){var y=scrollY,m=d.scrollHeight-innerHeight;b.classList.toggle("on",y>400);p.style.width=(m>0?y/m*100:0)+"%"}
 addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});</script>
 <link rel="stylesheet" href="./ui-polish.css">
+<link rel="stylesheet" href="common.css">
 </head>
 <body>
 <div class="wrap">
