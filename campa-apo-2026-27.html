@@ -124,12 +124,12 @@ footer{text-align:center;font-size:12px;color:var(--mut);padding:14px 0 6px}
 :fullscreen .wrap,:-webkit-full-screen .wrap{max-width:none;padding:16px}
 @media print{.tools,.tabs,.reset{display:none}body{background:#fff}
 .card,.k{box-shadow:none;border:1px solid var(--line)}#vGraph,#vList{display:block!important}}
-#tb .col-w{width:32%;min-width:380px}
-#tb .col-h{width:23%;min-width:260px}
+#tb .col-w{width:28%;min-width:260px}
+#tb .col-h{width:20%;min-width:190px}
 #tb .ctr{text-align:center}
 </style>
 <!-- Scrolling: full-page tables, back-to-top, progress bar -->
-<style>.scroll{max-height:none!important}@media(min-width:900px){.scroll{overflow:visible!important}}
+<style>.scroll{max-height:none!important}@media(min-width:1440px){.scroll{overflow:visible!important}}
 html{scroll-behavior:smooth}
 #sProg{position:fixed;left:0;top:0;height:3px;width:0;background:#e0a526;z-index:10001;pointer-events:none}
 #sTop{position:fixed;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;border:0;background:#1f4e5f;color:#fff;font-size:20px;
@@ -148,6 +148,7 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
 #homeBtn:hover{opacity:1}@media print{#homeBtn{display:none}}</style>
 <script>document.addEventListener("DOMContentLoaded",function(){var a=document.createElement("a");a.id="homeBtn";a.href="./index.html";a.title="होम — रायगढ़ वनमंडल हब";a.innerHTML="\uD83C\uDFE0 होम";document.body.appendChild(a)});</script>
 <link rel="stylesheet" href="./ui-polish.css">
+<style>/* audit 01.12.2026 */@media(max-width:700px){.tabs{display:flex;flex-wrap:wrap}.tab{flex:1 1 45%}.filters{flex-wrap:wrap}.fg{flex-wrap:wrap;min-width:0;max-width:100%}.fg select,.fg input{max-width:100%;min-width:0}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -279,8 +280,8 @@ let CFG = {Division:"Raigarh", Circle:"Bilaspur", Data_Updated:"17 Sep 2026", AP
      into the Abstract's headline total. Figures here use bottom-up sums. */
 };
 let RANGES = ["Raigarh","Kharsia","Gharghoda","Tamnar","Kharsia/Gharghoda","All Range (Raigarh, Gharghoda, Tamnar & Kharsia)","Not specified"];
-let RC = {Raigarh:"#1F4E5F", Kharsia:"#C55A11", Gharghoda:"#2E7D8F", Tamnar:"#7B9E3F",
-  "Kharsia/Gharghoda":"#8E6C3B", "All Range (Raigarh, Gharghoda, Tamnar & Kharsia)":"#5C4B8A", "Not specified":"#9AA5AB"};
+let RC = {Raigarh:"#1F4E5F", Kharsia:"#A84B0E", Gharghoda:"#26697A", Tamnar:"#557029",
+  "Kharsia/Gharghoda":"#7A5C32", "All Range (Raigarh, Gharghoda, Tamnar & Kharsia)":"#5C4B8A", "Not specified":"#5F6B71"};
 const TABLE_NAME = {1:"Table 1 - CA / PCA",2:"Table 2 - CAT Plan",3:"Table 3 - IWMP",4:"Table 4 - Other Component"};
 let DATA = [];
 let MISSING_COLS = [];
