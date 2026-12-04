@@ -382,6 +382,15 @@
   table.sr-table tr.sr-foot td{ font-weight:600; color:var(--ink); background:var(--zebra); }
   .sr-bal{ color:var(--warn); }
 
+  /* ---------- भण्डार पंजी tab — every contract's receipts on one sheet ---------- */
+  #storeTable{ min-width:1100px; }
+  #storeTable td.st-ch{ font-family:"IBM Plex Mono",monospace; font-size:11px; line-height:1.5; }
+  #storeTable td.st-ch .st-e{ display:block; white-space:nowrap; }
+  #storeTable td.st-ch .st-none{ color:var(--ink-faint); font-family:"Noto Sans Devanagari","IBM Plex Sans",sans-serif; }
+  #storeTable .st-sub{ display:block; font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--ink-faint); margin-top:2px; }
+  #storeTable td.st-bal{ color:var(--warn); }
+  #storeSummary b{ color:var(--ink); font-weight:600; }
+
   /* निरस्त / अस्वीकृत अनुबंध — struck in red, kept on the register */
   tr.voided .mat-name,
   tr.voided .material-model,
@@ -635,6 +644,7 @@
     <button type="button" class="view-tab active" data-view="contract">जेम अनुबंध<span class="vt-en">GeM Contract</span></button>
     <button type="button" class="view-tab" data-view="bid">बोली सूची<span class="vt-en">Bid List</span></button>
     <button type="button" class="view-tab" data-view="pahad">पहाड़ मंदिर इको पर्यटन<span class="vt-en">Pahad Mandir Eco-Tourism · DMF</span></button>
+    <button type="button" class="view-tab" data-view="store">भण्डार पंजी<span class="vt-en">Store Register</span></button>
   </div>
 
   <div id="viewContract">
@@ -782,6 +792,38 @@
   </div>
   <div class="pahad-pend hi" id="pahadPending"></div>
   </div><!-- /viewPahad -->
+
+  <div id="viewStore" hidden>
+  <div class="toolbar">
+    <div class="controls">
+      <input type="search" id="storeSearchBox" placeholder="खोजें / Search — सामग्री, अनुबंध, विक्रेता, परिक्षेत्र, चालान, पृष्ठ…">
+      <select id="storeStateFilter" aria-label="प्राप्ति स्थिति">
+        <option value="">सभी स्थिति / All</option>
+        <option value="sr-none">प्रविष्टि शेष</option>
+        <option value="sr-part">आंशिक प्राप्त</option>
+        <option value="sr-full">पूर्ण प्राप्त</option>
+      </select>
+    </div>
+    <div class="meta-strip"><span class="hi" id="storeSummary"></span></div>
+  </div>
+  <div class="grid-scroll">
+    <table class="register" id="storeTable">
+      <thead><tr>
+        <th class="col-sl"><span class="th-hi">क्र.</span><span class="th-en">Sl</span></th>
+        <th><span class="th-hi">सामग्री / अनुबंध क्रमांक</span><span class="th-en">Material / Contract</span></th>
+        <th><span class="th-hi">विक्रेता फर्म</span><span class="th-en">Seller</span></th>
+        <th><span class="th-hi">परिक्षेत्र</span><span class="th-en">Range</span></th>
+        <th class="col-num"><span class="th-hi">आदेशित मात्रा</span><span class="th-en">Ordered</span></th>
+        <th class="col-num"><span class="th-hi">प्राप्त मात्रा</span><span class="th-en">Received</span></th>
+        <th class="col-num"><span class="th-hi">बकाया</span><span class="th-en">Balance</span></th>
+        <th><span class="th-hi">चालान क्र. · दिनांक · मात्रा · पृष्ठ</span><span class="th-en">Challan entries</span></th>
+        <th class="col-store"><span class="th-hi">स्थिति</span><span class="th-en">Status</span></th>
+      </tr></thead>
+      <tbody id="storeTbody"></tbody>
+      <tfoot><tr><td class="col-sl"></td><td colspan="8" class="foot-label hi" id="storeFootLabel">योग / Total</td></tr></tfoot>
+    </table>
+  </div>
+  </div><!-- /viewStore -->
 
   <datalist id="budgetHeadOptions">
     <option value="CAMPA">
@@ -3458,6 +3500,7 @@ function woDetail(tag){
 
 /* ---------------- render ---------------- */
 function render(){
+  renderStoreView();
   drawRangeTabs('rangeTabs', rangeFilter, rows.map(tagFor));
   const data = currentRows();
   // struck-off rows stay on the register but are kept out of the योग
@@ -3580,6 +3623,67 @@ let storeMap = {};
 let dbStoreCol = null;
 let openStoreId = null;
 let storeRenderPending = false;
+function storeOn(type, fn){
+  tbody.addEventListener(type, fn);
+  document.getElementById('storeTbody').addEventListener(type, fn);
+}
+function fmtD(d){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : (d || ''); }
+/* भण्डार पंजी tab: one row per live contract, its चालान entries listed,
+   the status chip opens the same entry sheet as on the register. */
+function renderStoreView(){
+  const tb = document.getElementById('storeTbody');
+  if(!tb) return;
+  const q = (document.getElementById('storeSearchBox').value || '').trim().toLowerCase();
+  const want = document.getElementById('storeStateFilter').value;
+  const counts = { 'sr-none': 0, 'sr-part': 0, 'sr-full': 0 };
+  const list = [];
+  rows.filter(r => !r._void).forEach(r => {
+    const tag = tagFor(r);
+    const t = storeTotals(r, tag);
+    const ents = storeEntries(r._tagId).filter(x => x.challan || x.date || x.qty !== '' || x.page);
+    const st = t.got > 0 ? (t.got < t.ordered ? 'sr-part' : 'sr-full') : 'sr-none';
+    counts[st]++;
+    if(want && st !== want) return;
+    const ranges = [...new Set(t.lines.map(l => l.range).filter(Boolean))].join(', ');
+    if(q){
+      const hay = [r._material, r._contractNo, r.Seller, ranges,
+        ...ents.map(x => `${x.challan} ${x.page} ${fmtD(x.date)}`)].join(' ').toLowerCase();
+      if(!hay.includes(q)) return;
+    }
+    list.push({ r, tag, t, ents, ranges });
+  });
+  // contracts with receipts first, newest entry on top; then the rest in register order
+  const last = o => o.ents.reduce((m, x) => (x.date || '') > m ? x.date : m, '');
+  list.sort((a, b) => (b.ents.length > 0) - (a.ents.length > 0) || last(b).localeCompare(last(a)));
+  const total = counts['sr-none'] + counts['sr-part'] + counts['sr-full'];
+  document.getElementById('storeSummary').innerHTML =
+    `<b>${total}</b> अनुबंध · प्रविष्टि शेष <b>${counts['sr-none']}</b> · आंशिक <b>${counts['sr-part']}</b> · पूर्ण <b>${counts['sr-full']}</b>`;
+  document.getElementById('storeFootLabel').textContent = `योग — ${list.length} अनुबंध दिखाए गए`;
+  if(!list.length){
+    tb.innerHTML = '<tr class="empty-row"><td colspan="9">इन प्रतिबंधों से कोई अनुबंध नहीं मिला / Nothing matches.</td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map(({ r, tag, t, ents, ranges }, i) => {
+    const u = t.unit ? ' ' + esc(t.unit) : '';
+    const bal = t.ordered - t.got;
+    const lines = t.lines;
+    const ch = ents.length ? ents.map(x => {
+      const site = lines.length > 1 && lines[x.line] ? (lines[x.line].range || `पं. ${x.line + 1}`) + ': ' : '';
+      return `<span class="st-e">${esc(site)}${esc(x.challan || '—')} · ${esc(fmtD(x.date) || '—')} · ${fmtQ(x.qty)}${u}${x.page ? ' · पृ. ' + esc(x.page) : ''}</span>`;
+    }).join('') : '<span class="st-none">चालान अभी दर्ज नहीं</span>';
+    return `<tr class="${tag.hasWorkOrder ? 'has-wo' : ''}">
+      <td class="col-sl">${i + 1}</td>
+      <td class="col-material" data-label="सामग्री"><span class="mat-name">${esc(r._material)}</span><span class="st-sub">${esc(r._contractNo)}</span></td>
+      <td class="col-seller" data-label="विक्रेता">${esc(r.Seller)}</td>
+      <td data-label="परिक्षेत्र">${esc(ranges) || '<span class="contact-na">—</span>'}</td>
+      <td class="col-num" data-label="आदेशित">${fmtQ(t.ordered)}${u}</td>
+      <td class="col-num" data-label="प्राप्त">${t.got ? fmtQ(t.got) + u : '—'}</td>
+      <td class="col-num${bal > 0 && t.got ? ' st-bal' : ''}" data-label="बकाया">${bal > 0 ? fmtQ(bal) + u : '—'}</td>
+      <td class="st-ch" data-label="चालान">${ch}</td>
+      <td class="col-store" data-label="स्थिति">${storeCell(r, tag)}</td>
+    </tr>${openStoreId === r._tagId ? storeRow(r, tag, 9) : ''}`;
+  }).join('');
+}
 function loadLocalStore(){ try { return JSON.parse(localStorage.getItem(STORE_LOCAL_KEY) || '{}'); } catch(e){ return {}; } }
 function saveLocalStore(){ try { localStorage.setItem(STORE_LOCAL_KEY, JSON.stringify(storeMap)); } catch(e){ /* storage blocked */ } }
 function fmtQ(n){ return (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 3 }); }
@@ -3617,7 +3721,7 @@ function storeCell(r, tag){
   const open = openStoreId === r._tagId;
   return `<button type="button" class="sr-toggle ${cls}" data-sr-open="${esc(r._tagId)}" aria-expanded="${open}"><span class="sr-state">${label}</span><span class="sr-nums">${nums}</span></button>`;
 }
-function storeRow(r, tag){
+function storeRow(r, tag, cols = 11 - hiddenCols.size){
   const id = r._tagId;
   const { lines, ordered, got, unit } = storeTotals(r, tag);
   const ents = storeEntries(id);
@@ -3644,7 +3748,6 @@ function storeRow(r, tag){
   const bal = ordered - got;
   const head = `<tr><td class="wo-n">क्र.</td>${hasRange ? '<td>परिक्षेत्र</td>' : ''}${hasWork ? '<td>कार्य / स्थल</td>' : ''}<td class="wo-num">आदेशित मात्रा</td><td>चालान / बिल क्र.</td><td>प्राप्ति दिनांक</td><td class="wo-num">प्राप्त मात्रा</td><td>भण्डार पंजी / पृष्ठ क्र.</td><td></td></tr>`;
   const foot = `<tr class="sr-foot"><td colspan="${pre}">योग</td><td class="wo-num">${fmtQ(ordered)}${u}</td><td colspan="2" class="wo-num">प्राप्त</td><td class="wo-num">${fmtQ(got)}${u}</td><td colspan="2">${bal > 0 ? `<span class="sr-bal">बकाया ${fmtQ(bal)}${u}</span>` : (got ? 'पूर्ण' : '')}</td></tr>`;
-  const cols = 11 - hiddenCols.size;
   const local = !usingDb ? ' · <b>यह प्रति ऑफ़लाइन है — प्रविष्टि केवल इसी ब्राउज़र में सहेजी जाएगी</b>' : '';
   return `<tr class="sr-row"><td colspan="${cols}"><div class="sr-panel">
     <div class="sr-title">भण्डार पंजी — ${esc(r._material)}<span class="sr-cno">${esc(r._contractNo)}</span></div>
@@ -3669,7 +3772,7 @@ function writeStore(id, contractNo, entries){
   }
   renderSoon();
 }
-tbody.addEventListener('click', e => {
+storeOn('click', e => {
   const t = e.target instanceof Element ? e.target : null;
   if(!t) return;
   const open = t.closest('[data-sr-open]');
@@ -3678,7 +3781,7 @@ tbody.addEventListener('click', e => {
     openStoreId = openStoreId === id ? null : id;
     storeRenderPending = false;
     render();
-    const btn = tbody.querySelector(`[data-sr-open="${CSS.escape(id)}"]`);
+    const btn = e.currentTarget.querySelector(`[data-sr-open="${CSS.escape(id)}"]`);
     if(btn) btn.focus();
     return;
   }
@@ -3695,7 +3798,7 @@ tbody.addEventListener('click', e => {
   writeStore(id, row['Contract No'], ents);
   render();
 });
-tbody.addEventListener('change', e => {
+storeOn('change', e => {
   const el = e.target;
   if(!el.classList || !el.classList.contains('sr-input')) return;
   const id = el.dataset.sr;
@@ -3724,14 +3827,14 @@ tbody.addEventListener('change', e => {
   }
   writeStore(id, row['Contract No'], ents);
 });
-tbody.addEventListener('focusout', () => {
+storeOn('focusout', () => {
   if(!storeRenderPending) return;
   setTimeout(() => {
     const a = document.activeElement;
     if(!(a && a.closest && a.closest('tr.sr-row'))){ storeRenderPending = false; render(); }
   }, 0);
 });
-tbody.addEventListener('keydown', e => {
+storeOn('keydown', e => {
   if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('sr-input')) e.target.blur();
 });
 
@@ -3796,6 +3899,7 @@ function showView(name){
   document.getElementById('viewContract').hidden = name !== 'contract';
   document.getElementById('viewBid').hidden = name !== 'bid';
   document.getElementById('viewPahad').hidden = name !== 'pahad';
+  document.getElementById('viewStore').hidden = name !== 'store';
   if(name === 'pahad') renderPahad();
   // the two views differ in length — without this, switching from far down the
   // register drops you into blank space below a short Bid List
@@ -3804,6 +3908,8 @@ function showView(name){
 document.querySelectorAll('.view-tab').forEach(btn => btn.addEventListener('click', () => showView(btn.dataset.view)));
 
 document.getElementById('addBidBtn').addEventListener('click', addBid);
+document.getElementById('storeSearchBox').addEventListener('input', renderStoreView);
+document.getElementById('storeStateFilter').addEventListener('change', renderStoreView);
 document.getElementById('bidSearchBox').addEventListener('input', renderBids);
 
 const bidTbody = document.getElementById('bidTbody');
