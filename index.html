@@ -488,14 +488,14 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
 
     <!-- 4A · Regular 2026-27 Project Monitor (claude.ai artifact) -->
     <article class="card" data-kind="live" data-reg="regmon"
-      data-search="regular apo 2026-27 project monitor ts technical sanction work wise allotment expenditure balance form 14 form 7 item wise व्यय शेष कार्य परियोजना कक्ष range pending project copy">
+      data-search="regular apo 2026-27 project monitor ts technical sanction work wise allotment expenditure balance form 14 form 7 item wise व्यय शेष कार्य परियोजना कार्य विवरण वार activity wise मद वार cpt boulder सीमांकन सुरक्षा कक्ष range pending project copy">
       <div class="spine"></div>
       <div class="card-body">
-        <div class="folio"><span class="no">Folio IV-A</span><span class="badge live">HTML · 18 Nov 2026</span></div>
+        <div class="folio"><span class="no">Folio IV-A</span><span class="badge live">HTML · 07 Dec 2026</span></div>
         <h3 class="deva">नियमित APO 2026-27 – Project Monitor<span class="hi">Work-wise TS · Allotment · Form 14 व्यय · Balance &middot; item-wise estimate</span></h3>
-        <div class="upd deva">306 works · Form 7 &amp; Form 14 Apr–Oct 2026 · प्राप्त न हुई परियोजना प्रतियाँ range-wise</div>
+        <div class="upd deva">306 works · Form 7 &amp; Form 14 Apr–Oct 2026 · प्राप्त न हुई परियोजना प्रतियाँ range-wise<br>नया: <b>कार्य विवरण वार</b> — सीमांकन, सुरक्षा, CPT, बोल्डर बांध आदि मद का सभी works में योग, व्यय व शेष</div>
       </div>
-      <div class="card-foot"><a class="open" data-open="regmon" target="_blank" rel="noopener">Project Monitor <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="card-foot" style="display:flex;flex-wrap:wrap;gap:8px"><a class="open" data-open="regmon" target="_blank" rel="noopener">Project Monitor <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="open" data-open="regwork" target="_blank" rel="noopener"><span class="deva">कार्य विवरण वार</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </article>
 
     <!-- 5 · Plantation -->
@@ -675,6 +675,10 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
           <td class="q"><b>Regular APO 2026-27</b> — <b>work-wise</b> TS, allotment, Form 14 व्यय, balance and item-wise estimate</td>
           <td class="go"><a data-open="regmon"><span class="fno">IV-A ·</span> Project Monitor</a></td>
         </tr>
+        <tr data-search="regular apo 2026-27 कार्य विवरण वार activity wise item wise मद वार cpt cpw boulder बोल्डर सीमांकन सुरक्षा fencing seedball quantity">
+          <td class="q"><b>Regular APO 2026-27</b> — <b>कार्य विवरण वार</b>: each activity (सीमांकन, सुरक्षा, CPT, बोल्डर बांध…) totalled across works with quantity, राशि, व्यय, शेष</td>
+          <td class="go"><a data-open="regwork"><span class="fno">IV-A ·</span> <span class="deva">कार्य विवरण वार</span></a></td>
+        </tr>
         <tr data-search="plantation site species nursery stock progress expenditure seedling afforestation">
           <td class="q">A <b>plantation site, species, nursery stock</b>, plantation progress or expenditure</td>
           <td class="go"><a data-open="plantation"><span class="fno">V ·</span> Plantation &amp; Nursery</a></td>
@@ -776,6 +780,7 @@ const REGISTER_LINKS = {
   campaf7:    "./campa-form7-form14.html",
   regular:    "./regular-expenditure.html",
   regmon:     "regular-apo-2026-27-monitor.html",
+  regwork:    "regular-apo-2026-27-monitor.html#work",
   plantation: "./plantation.html",
   material:   "./material-purchase.html",
   court:      "./court-cases.html",
@@ -793,7 +798,7 @@ const REGISTER_LINKS = {
 /* Friendly names for the banner */
 const REG_NAMES = {
   fca:"FCA Diversion Cases", campa25:"CAMPA APO 2025-26", campa25w:"CAMPA APO 2025-26 – स्थलवार कार्य", campa26:"CAMPA APO 2026-27", campa26w:"CAMPA APO 2026-27 – प्रथम वर्ष कार्य", avifauna:"Avi Fauna Development 2026-27", campaf7:"CAMPA Form 7 and Form 14",
-  regular:"Regular Head व्यय", regmon:"Regular APO 2026-27 – Project Monitor", plantation:"Plantation & Nursery",
+  regular:"Regular Head व्यय", regmon:"Regular APO 2026-27 – Project Monitor", regwork:"Regular APO 2026-27 – कार्य विवरण वार", plantation:"Plantation & Nursery",
   material:"Material Purchase", court:"Court Cases", protection:"वन सुरक्षा पंजी", production:"Production", shikayat:"शिकायत पंजी", vyay3:"व्यय-III समेकित निधि", jfmbal:"वन प्रबंधन समिति बजट", nursery:"रोपणी निगरानी", gem:"जेम पंजी", gis:"GIS Monitoring System", project:"Project Preparation"
 };
 

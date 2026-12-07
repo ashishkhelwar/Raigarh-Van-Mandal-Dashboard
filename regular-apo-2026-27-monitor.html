@@ -243,6 +243,25 @@ tr.cg td:first-child{border-left:4px solid var(--ok)} tr.cr td:first-child{borde
   </div>
 </section>
 
+<section id="wv" hidden>
+  <header style="padding-top:18px">
+    <div class="eyebrow">Raigarh Forest Division · Regular budget</div>
+    <h1>कार्य विवरण वार</h1>
+    <p class="sub">Estimate items of all works, grouped by activity. व्यय is Form 14 matched to the item (or entered by staff). Click an activity to see its works.</p>
+    <div class="tiles" id="wtiles"></div>
+  </header>
+  <div class="card" style="margin-top:16px">
+    <div class="tools">
+      <input id="wq" type="search" placeholder="Search activity, e.g. CPT, सुरक्षा, बोल्डर…" aria-label="Search activities">
+      <select id="wfy" aria-label="Year"><option value="2026">2026-27 items</option><option value="2027">2027-28 items</option><option value="">2026-27 + 2027-28</option></select>
+      <select id="wr" aria-label="Range"><option value="">All ranges</option></select>
+      <select id="wc" aria-label="Category"><option value="">All categories</option></select>
+    </div>
+    <div class="wrap tw"><table id="wt"><thead><tr><th class="static">कार्य विवरण</th><th class="static n">Works</th><th class="static n">मात्रा</th><th class="static n">राशि ₹</th><th class="static n">व्यय ₹</th><th class="static n">शेष ₹</th><th class="static n">% व्यय</th></tr></thead><tbody id="wrows"></tbody><tfoot id="wfoot"></tfoot></table></div>
+    <div class="count" id="wcount"></div>
+  </div>
+</section>
+
 <footer>
   <p>Amount (TS) is the sanctioned cost of the whole project, read from the scans in <code>Regular/</code>. Allotment is this year's release from
   <code>APO_Master_List.xlsx</code>. Rate is TS ÷ workable area, or allotment ÷ area where there is no TS file. Spent (entered) is what staff record here per work; Form 7 spending is by budget head.</p>
@@ -286,7 +305,7 @@ function tiles(el,ws,extra){
 
 function sideNav(){
   const g=groupsOf();
-  $('nav').innerHTML=`<a href="#" class="ov" ${!group?'aria-current="page"':''}>Overview <span class="c">${works.length}</span></a>`+
+  $('nav').innerHTML=`<a href="#" class="ov" ${!group?'aria-current="page"':''}>Overview <span class="c">${works.length}</span></a><a href="#work" ${group=='work'?'aria-current="page"':''}>कार्य विवरण वार</a>`+
     ORD.filter(c=>works.some(w=>w.category==c)).map(c=>`<h4>${esc(FULL[c]||c)}</h4>`+Object.values(g).filter(x=>x.c==c).sort((a,b)=>a.p-b.p).map(x=>{
       const a=x.ws.reduce((s,w)=>s+w.allot,0),sp=x.ws.reduce((s,w)=>s+spent(w),0);
       return `<a href="#${x.k}" ${group==x.k?'aria-current="page"':''}>${esc(c.split(' ')[0])} · ${YR[x.p]} year <span class="c">${x.ws.length}</span><span class="bar"><i style="width:${a?Math.min(100,sp/a*100).toFixed(0):0}%"></i></span></a>`;}).join('')).join('');
@@ -392,12 +411,54 @@ function itemsRow(w,dis,NC){
 $('rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.open){const id=b.dataset.open;openIds.has(id)?openIds.delete(id):openIds.add(id);detail();}
   else if(b.dataset.yr){yearSel[b.dataset.w]=b.dataset.yr;detail();}});
+// कार्य विवरण वार: items grouped by activity; first matching pattern on the item name wins, else the name itself
+const ACT=[["सीमांकन",/सीमांकन/],["संसाधन सर्वेक्षण",/सर्वेक्षण/],["परियोजना निर्माण / उपचार मानचित्र",/परियोजना|प्रोजेक्ट|मानचित्र/],
+  ["अनुश्रवण एवं मूल्यांकन",/अनुश्रवण|मूल्यांकन/],["सुरक्षा / चौकीदारी",/सुरक्षा|चौकीदार/],["अग्नि सुरक्षा",/अग्नि/],
+  ["सी.पी.टी. (CPT)",/सी\.?\s?पी\.?\s?टी|CPT/i],["सी.पी.डब्ल्यू. (CPW)",/सी\.?\s?पी\.?\s?डब्ल्यू|CPW|पत्थर.*दीवार/i],["फेंसिंग / तार",/फ[ेै][ंन]्?सि|कांटेदार|तार|जाली|चैनलिंक|fenc/i],
+  ["स्टोन मेसोनरी चेकडेम (SMCD)",/मेसोनरी|SMCD/i],["कंटूर स्टोन बंड",/कंटूर स्टोन|कन्टूर स्टोन|stone bund/i],["कंटूर ट्रेंच",/ट्रेंच/],
+  ["बोल्डर बांध / भू-जल संरक्षण",/बोल्डर|भू-?\s?जल|चेक\s?डेम|लूज/],["परकोलेशन टैंक",/परकोलेशन|percolation/i],["तालाब / डबरी",/तालाब|डबरी|स्टॉप डेम/],
+  ["रखरखाव / मरम्मत",/रखरखाव|मरम्मत|अनुरक्षण/],["सीडबॉल",/सीड\s?बॉल|सीडबाल/],["बीज बुआई",/बीज/],["रोपण",/रोपण|पौध/],
+  ["अंगीकरण / सिल्वीकल्चर",/अंगीकरण|कटाई|छंटाई|सफाई|क्लीनिंग|cleaning|कूप|सिल्वी/i],["बांस",/बांस/],["आकस्मिक व्यय",/आकस्मिक/]];
+// one spelling per unit, so quantities add up (Hact/हे0/हे. → हे.)
+const UN=[["हे.",/^(हे|hact|ha$|hec|हेक्ट)/],["र.मी.",/^(rmt|rm$|rm\b|r\.?m|र\.?मी|रनिंग|running)/],["घ.मी.",/^(cum|cmt|घ\.?मी|घन)/],["नग",/^(nos?|नग|संख्या)/],["सेम्पल प्लाट",/(प्लाट|plot)/],["ग्रिड",/^(ग्रि|ग्री|grid)/]];
+const unitOf=u=>{const x=String(u||'').toLowerCase().replace(/[\s0.]/g,'');const m=UN.find(([,r])=>r.test(x));return m?m[0]:String(u||'').trim();};
+const actOf=i=>{const t=String(i.work||'');const a=ACT.find(([,r])=>r.test(t));return a?a[0]:(t.split(/\s[-–]\s|\(/)[0].trim()||'(नाम नहीं)');};
+let wOpen=new Set();
+function workView(){
+  const fy=$('wfy').value,wr=$('wr'),wc=$('wc'),q=$('wq').value.toLowerCase();
+  [[wr,'range'],[wc,'category']].forEach(([el,f])=>{const c=el.value;el.length=1;[...new Set(works.map(w=>w[f]))].sort().forEach(v=>el.add(new Option(v,v)));el.value=c;});
+  const A={},iw=works.filter(w=>nowItems(w).length&&(!wr.value||w.range==wr.value)&&(!wc.value||w.category==wc.value));
+  iw.forEach(w=>{const fi=F14.upto&&F14.works?.[w.id]?.i||{},ex=P(w).itemSpent||{},n={};
+    (w.items||[]).forEach(i=>{const g=i.year_no+(i.block?'·'+i.block:''),k=n[g]=(n[g]??-1)+1,f=fyStart(w,i);
+      if(f>2027||(fy&&f!=+fy))return;
+      const key=g+'-'+(i.sn||k),e=+(fi[key]??ex[key])||0,a=actOf(i);
+      (A[a]||(A[a]={a,rows:[],amt:0,sp:0,ws:new Set(),q:{}})).rows.push({w,i,e,f});
+      A[a].amt+=+i.amount||0;A[a].sp+=e;A[a].ws.add(w.id);if(i.unit&&i.qty){const u=unitOf(i.unit);A[a].q[u]=(A[a].q[u]||0)+(+i.qty||0);}});});
+  const acts=Object.values(A).filter(x=>!q||x.a.toLowerCase().includes(q)||x.rows.some(r=>String(r.i.work).toLowerCase().includes(q))).sort((a,b)=>b.amt-a.amt);
+  const qs=o=>Object.entries(o).map(([u,v])=>`${(+v.toFixed(2)).toLocaleString('en-IN')} ${esc(u)}`).join('<br>')||'–';
+  const tA=acts.reduce((t,x)=>t+x.amt,0),tS=acts.reduce((t,x)=>t+x.sp,0),un=F14.upto?iw.reduce((t,w)=>t+f14(w)-Object.values(F14.works?.[w.id]?.i||{}).reduce((a,v)=>a+v,0),0):0;
+  $('wtiles').innerHTML=[["Activities",acts.length,"कार्य विवरण",""],["Works",iw.length,"with an item-wise estimate",""],["राशि",L(tA),fy?`${fy}-${(+fy+1)%100} items`:"2026-27 + 2027-28 items",""],
+    ["व्यय (मद-वार)",L(tS),tA?`${(tS/tA*100).toFixed(0)}% of राशि`:"","warn"],["शेष",L(tA-tS),"राशि − व्यय",""],["मद में नहीं बँटा",L(un),"Form 14 on these works, no item",un?"crit":""]]
+    .map(([k,v,n,c])=>`<div class="tile ${c}"><div class="tk">${k}</div><div class="tv">${v}</div><div class="tn">${n}</div></div>`).join('');
+  $('wrows').innerHTML=acts.map(x=>{const o=wOpen.has(x.a);
+    return `<tr><td class="w"><button class="itog" type="button" data-act="${esc(x.a)}" aria-expanded="${o}">${o?'▾':'▸'}</button> <b>${esc(x.a)}</b></td><td class="n">${x.ws.size}</td><td class="n">${qs(x.q)}</td>
+      <td class="n">${inr(x.amt)}</td><td class="n">${inr(x.sp)}</td><td class="n ${x.sp>x.amt?'bad':''}">${inr(x.amt-x.sp)||'0'}</td><td class="n">${x.amt&&x.sp?(x.sp/x.amt*100).toFixed(0)+'%':'–'}</td></tr>`+
+    (o?`<tr class="sub"><td colspan="7"><div class="tw"><table class="it"><thead><tr><th>Work</th><th>Range</th><th>वर्ष</th><th>क्र.</th><th>मद (estimate में)</th><th class="n">मात्रा</th><th>इकाई</th><th class="n">राशि ₹</th><th class="n">व्यय ₹</th><th class="n">शेष ₹</th></tr></thead><tbody>`+
+      x.rows.sort((a,b)=>a.w.range.localeCompare(b.w.range)||(parseInt(a.w.compartment)||0)-(parseInt(b.w.compartment)||0)).map(({w,i,e,f})=>
+      `<tr><td><a href="#${slug(w.category,w.phase)}">${esc(wname(w))}</a><small style="display:block;color:var(--muted)">${esc(w.category.split(' ')[0])} · ${YR[w.phase]} year</small></td><td>${esc(w.range)}</td><td>${f}-${(f+1)%100}${f>2026&&e?'<br><small style="color:var(--crit)">अगले वर्ष का मद</small>':''}</td><td class="n">${esc(i.sn)}</td>
+       <td class="d">${esc(i.work)}</td><td class="n">${i.qty??'–'}</td><td>${esc(i.unit||'')}</td><td class="n">${inr(i.amount)}</td><td class="n">${inr(e)}</td><td class="n ${e>(+i.amount||0)?'bad':''}">${inr((+i.amount||0)-e)||'0'}</td></tr>`).join('')+
+      `</tbody></table></div></td></tr>`:'');}).join('')||`<tr><td colspan="7" class="empty">${works.length?'No items match.':'Loading…'}</td></tr>`;
+  $('wfoot').innerHTML=acts.length?`<tr><td>Total, ${acts.length} activities</td><td class="n">${iw.length}</td><td></td><td class="n">${inr(tA)}</td><td class="n">${inr(tS)}</td><td class="n">${inr(tA-tS)}</td><td class="n">${tA&&tS?(tS/tA*100).toFixed(0)+'%':'–'}</td></tr>`:'';
+  $('wcount').textContent=`${works.length-works.filter(w=>nowItems(w).length).length} works have no item-wise estimate yet and are not in this view.`+(F14.upto?` व्यय is Form 14 up to ${F14.upto}; Form 14 vouchers on these works that do not name an item: ${L(un)}.`:'');
+}
+$('wrows').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;wOpen.has(a)?wOpen.delete(a):wOpen.add(a);workView();});
+['wq','wfy','wr','wc'].forEach(i=>$(i).addEventListener('input',workView));
 function route(){
   const k=location.hash.slice(1); group=k||null;
-  $('home').hidden=!!group; $('detail').hidden=!group;
-  sideNav(); if(group){$('q').value='';$('fr').value='';detail();window.scrollTo(0,0);} else home();
+  $('home').hidden=!!group; $('detail').hidden=!group||group=='work'; $('wv').hidden=group!='work';
+  sideNav(); if(group=='work'){workView();window.scrollTo(0,0);} else if(group){$('q').value='';$('fr').value='';detail();window.scrollTo(0,0);} else home();
 }
-function render(){sideNav();group?detail():home();}
+function render(){sideNav();group=='work'?workView():group?detail():home();}
 window.addEventListener('hashchange',route);
 $('showrate').addEventListener('change',e=>{showRate=e.target.checked;detail();});
 $('showsr').addEventListener('change',e=>{showSR=e.target.checked;detail();});
