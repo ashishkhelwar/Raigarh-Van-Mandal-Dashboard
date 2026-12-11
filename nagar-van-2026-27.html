@@ -116,6 +116,11 @@ details.ew[open]>summary{border-bottom:1px solid var(--line)}
 .et td.d{min-width:320px;max-width:640px}.et tr.sm td{color:var(--muted);font-weight:600;background:var(--bg)}
 .et tr.gt td{font-weight:700;color:var(--ink);border-top:1px solid var(--ink)}
 .ns{font-size:10px;font-weight:700;color:var(--warn);background:var(--warn-bg);border-radius:3px;padding:1px 4px;margin-left:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:var(--bg);padding-top:6px}
+.tabs button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:var(--panel);color:var(--muted);padding:8px 14px;cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-tab][hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -130,10 +135,14 @@ details.ew[open]>summary{border-bottom:1px solid var(--line)}
   <div class="asof">Updated <span id="asof"></span><br>Source: Phase 2 &amp; Phase 3 new material lists (11-12-2026)</div>
 </header>
 
-<div class="tiles" id="tiles"></div>
-<div class="pipe" id="pipe" aria-label="Items at each stage"></div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Dashboard sections">
+  <button role="tab" data-t="proj">1. Project &amp; revised estimates</button>
+  <button role="tab" data-t="items">2. Item-wise estimate</button>
+  <button role="tab" data-t="reg">3. Material register</button>
+  <button role="tab" data-t="mat">4. Work-wise material</button>
+</nav>
 
-<section>
+<section data-tab="proj">
   <h2>Project &amp; revised estimates</h2>
   <div class="tiles" id="ptiles"></div>
   <div class="proj" id="proj"></div>
@@ -141,7 +150,7 @@ details.ew[open]>summary{border-bottom:1px solid var(--line)}
   <div id="rvwrap"></div>
 </section>
 
-<section>
+<section data-tab="items">
   <div class="bar">
     <h2>Project estimate — item-wise (revised 06-11-2026)</h2>
     <div class="chips" id="estph" role="group" aria-label="Phase"></div>
@@ -151,7 +160,10 @@ details.ew[open]>summary{border-bottom:1px solid var(--line)}
   <p class="note">Every item of the consultant's estimate as written in the xlsx: quantity, unit, rate and amount, then the sheet's own totals (×nos, electrification, contingency, architect fee). Click a work to open it.</p>
 </section>
 
-<section>
+<div class="tiles" id="tiles" data-tab="reg"></div>
+<div class="pipe" id="pipe" data-tab="reg" aria-label="Items at each stage"></div>
+
+<section data-tab="reg">
   <div class="bar">
     <h2>Material register</h2>
     <div class="chips" id="filters" role="group" aria-label="Filter by mode"></div>
@@ -168,12 +180,12 @@ details.ew[open]>summary{border-bottom:1px solid var(--line)}
   <p class="note">Value: <b>ETV</b> = estimated tender value in the tender document. <span class="est">est.</span> = rough value from the 22-10-2026 office estimate rates; to be confirmed by quotation or GeM before any tender.</p>
 </section>
 
-<section>
+<section data-tab="reg">
   <h2>Pending decisions</h2>
   <ol class="todo" id="todo"></ol>
 </section>
 
-<section>
+<section data-tab="mat">
   <h2>Work-wise material requirement</h2>
   <div class="scroll"><table class="matrix" id="matrix"></table></div>
   <p class="note">Quantities from the Phase 2 and Phase 3 new material lists (11-12-2026), grouped by phase with phase subtotals. Phase 2 list is partly from the old estimate version (café, kids zone, entrance gate, podium) — recheck against the revised xlsx. The Pathways CC drain row (added 31-10-2026) is not in these lists but is included in the cement, sand and gitti tenders. Darker cells show the works taking the larger share of a material.</p>
@@ -369,6 +381,15 @@ m.innerHTML = `<thead><tr><th>Work</th>${cols.map(c=>`<th>${short[c]}</th>`).joi
   const a=(0.08+0.5*v/tot[c]).toFixed(2);
   return `<td style="background:rgba(var(--heat),${a})">${qtyFmt(v)}</td>`;}).join("")}</tr>`).join("");}).join("")}</tbody>
 <tfoot><tr><td>Total</td>${cols.map(c=>`<td>${qtyFmt(tot[c])}</td>`).join("")}</tr></tfoot>`;
+
+// tabs
+{const T=["proj","items","reg","mat"],nav=document.getElementById("tabs");
+ function show(t){if(!T.includes(t))t="proj";
+  document.querySelectorAll("[data-tab]").forEach(e=>e.hidden=e.dataset.tab!==t);
+  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  try{localStorage.setItem("nv-tab",t);}catch(e){} history.replaceState(null,"","#"+t);}
+ nav.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.t);});
+ let t=location.hash.slice(1); if(!t){try{t=localStorage.getItem("nv-tab");}catch(e){}} show(t);}
 </script>
 </body>
 </html>
