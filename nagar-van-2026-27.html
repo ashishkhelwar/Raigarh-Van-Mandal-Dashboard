@@ -107,7 +107,7 @@ ol.todo li b{font-weight:600}
 .sev.high{background:var(--crit-bg);color:var(--crit)}.sev.med{background:var(--warn-bg);color:var(--warn)}.sev.low{background:var(--idle-bg);color:var(--idle)}
 .note{margin:0;font-size:12px;color:var(--muted)}
 #estq{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;max-width:460px}
-details.ew{border:1px solid var(--line);border-radius:6px;margin-bottom:8px;background:var(--panel)}
+details.ew{scroll-margin-top:56px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;background:var(--panel)}
 details.ew>summary{cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 details.ew>summary b{flex:1;min-width:200px}
 details.ew>summary .num{font-weight:600}
@@ -121,6 +121,17 @@ details.ew[open]>summary{border-bottom:1px solid var(--line)}
 .tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
 .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [data-tab][hidden]{display:none!important}
+.estgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.estmain{display:grid;gap:10px;min-width:0}
+.estnav{position:sticky;top:52px;max-height:calc(100vh - 70px);overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);font-size:12.5px}
+.estnav h4{margin:8px 4px 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.estnav h4:first-child{margin-top:2px}
+.estnav a{display:flex;justify-content:space-between;gap:8px;padding:5px 6px;border-radius:4px;color:var(--ink);text-decoration:none;cursor:pointer}
+.estnav a:hover{background:var(--accent-soft)}
+.estnav a.on{background:var(--accent);color:var(--panel)}
+.estnav a span:last-child{font-family:var(--mono);white-space:nowrap;opacity:.8}
+.estnav .pt{font-weight:700;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+@media (max-width:760px){.estgrid{grid-template-columns:1fr}.estnav{position:static;max-height:240px}}
 </style>
 </head>
 <body>
@@ -155,8 +166,13 @@ details.ew[open]>summary{border-bottom:1px solid var(--line)}
     <h2>Project estimate — item-wise (revised 06-11-2026)</h2>
     <div class="chips" id="estph" role="group" aria-label="Phase"></div>
   </div>
-  <input id="estq" type="search" placeholder="Search item, code or work (e.g. kiosk, 413, cobblestone)" aria-label="Search estimate items">
-  <div id="estlist"></div>
+  <div class="estgrid">
+    <nav class="estnav" id="estnav" aria-label="All estimates"></nav>
+    <div class="estmain">
+      <input id="estq" type="search" placeholder="Search item, code or work (e.g. kiosk, 413, cobblestone)" aria-label="Search estimate items">
+      <div id="estlist"></div>
+    </div>
+  </div>
   <p class="note">Every item of the consultant's estimate as written in the xlsx: quantity, unit, rate and amount, then the sheet's own totals (×nos, electrification, contingency, architect fee). Click a work to open it.</p>
 </section>
 
@@ -351,7 +367,7 @@ renderFilters(); renderReg();
 
 
 // item-wise estimate
-{let ph="Phase 3";const n2=v=>v==null?"":Number(v).toLocaleString("en-IN",{maximumFractionDigits:2});
+{let ph="Phase 3",openId="";const n2=v=>v==null?"":Number(v).toLocaleString("en-IN",{maximumFractionDigits:2});
  const box=document.getElementById("estlist"),q=document.getElementById("estq"),chips=document.getElementById("estph");
  function draw(){const t=q.value.trim().toLowerCase();
   chips.innerHTML=["Phase 2","Phase 3"].map(p=>`<button class="chip" aria-pressed="${p===ph}" data-p="${p}">${p} (${EST[p].length})</button>`).join("");
@@ -360,8 +376,15 @@ renderFilters(); renderReg();
    if(!its.length) return "";
    const rows=its.map(([no,code,d,ls])=>ls.map((l,j)=>`<tr>${j?'<td></td><td></td><td class="d"></td>':`<td>${esc(no)}</td><td>${esc(code)}${/^NS|NON/i.test(code)?'<span class="ns">NON-SOR</span>':""}</td><td class="d">${esc(d)}</td>`}<td class="r">${n2(l[0])}</td><td>${esc(l[1])}</td><td class="r">${n2(l[2])}</td><td class="r">${inr(l[3])}</td></tr>`).join("")).join("");
    const sm=t?"":c.s.map(([a,v,m])=>`<tr class="sm${/grand/i.test(a)?" gt":""}"><td></td><td></td><td>${esc(a)}${m?` × ${m}`:""}</td><td></td><td></td><td></td><td class="r">${inr(v)}</td></tr>`).join("");
-   return `<details class="ew"${t?" open":""}><summary><b>${k+1}. ${esc(c.n)}</b><span class="sub">${esc(c.sor)} · ${c.i.length} items</span><span class="num">₹${(c.t/1e5).toFixed(2)} L</span></summary><div class="scroll"><table class="et"><thead><tr><th>#</th><th>Code</th><th>Description</th><th class="r">Qty</th><th>Unit</th><th class="r">Rate ₹</th><th class="r">Amount ₹</th></tr></thead><tbody>${rows}${sm}</tbody></table></div></details>`;}).join("")||'<p class="note">No item matches.</p>';}
+   return `<details class="ew" id="ew-${ph.slice(-1)}-${k}"${t||openId===`ew-${ph.slice(-1)}-${k}`?" open":""}><summary><b>${k+1}. ${esc(c.n)}</b><span class="sub">${esc(c.sor)} · ${c.i.length} items</span><span class="num">₹${(c.t/1e5).toFixed(2)} L</span></summary><div class="scroll"><table class="et"><thead><tr><th>#</th><th>Code</th><th>Description</th><th class="r">Qty</th><th>Unit</th><th class="r">Rate ₹</th><th class="r">Amount ₹</th></tr></thead><tbody>${rows}${sm}</tbody></table></div></details>`;}).join("")||'<p class="note">No item matches.</p>';}
+ const nav=document.getElementById("estnav");
+ function drawNav(){nav.innerHTML=["Phase 2","Phase 3"].map(p=>{const tt=EST[p].reduce((a,c)=>a+c.t,0);
+   return `<h4>${p}</h4>`+EST[p].map((c,k)=>{const id=`ew-${p.slice(-1)}-${k}`;return `<a data-id="${id}" data-p="${p}" class="${id===openId?"on":""}" title="${esc(c.n)}"><span>${k+1}. ${esc(c.n.split(" (")[0])}</span><span>${(c.t/1e5).toFixed(2)}</span></a>`;}).join("")
+   +`<a class="pt" data-p="${p}"><span>${p} total</span><span>${(tt/1e5).toFixed(2)} L</span></a>`;}).join("");}
+ nav.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;ph=a.dataset.p;openId=a.dataset.id||"";q.value="";draw();drawNav();
+   const el=openId&&document.getElementById(openId);(el||box).scrollIntoView({behavior:"smooth",block:"start"});});
  chips.addEventListener("click",e=>{const b=e.target.closest("button");if(b){ph=b.dataset.p;draw();}});
+ drawNav();
  q.addEventListener("input",draw); draw();}
 
 // pending decisions
