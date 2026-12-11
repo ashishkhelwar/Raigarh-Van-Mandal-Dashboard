@@ -542,6 +542,17 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
       <div class="card-foot"><a class="open" data-open="protection" target="_blank" rel="noopener"><span class="deva">वन सुरक्षा</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </article>
 
+    <!-- 7-B · Wildlife -->
+    <article class="card dim" data-kind="wait" data-reg="wildlife"
+      data-search="wildlife वन्यजीव हाथी elephant मानव-हाथी द्वंद्व conflict मुआवजा compensation जनहानि पशुहानि फसल हानि मकान क्षति वन्यप्राणी अपराध poaching शिकार rescue census गणना">
+      <div class="spine"></div>
+      <div class="card-body">
+        <div class="folio"><span class="no">Folio VII-B</span><span class="badge wait">In preparation</span></div>
+        <h3 class="deva">वन्यजीव<span class="hi">Wildlife · हाथी विचरण · मानव-हाथी द्वंद्व · मुआवजा · वन्यप्राणी अपराध</span></h3>
+      </div>
+      <div class="card-foot"><a class="open disabled" data-open="wildlife" aria-disabled="true"><span class="deva">वन्यजीव</span> · soon</a></div>
+    </article>
+
     <!-- 8 · Production -->
     <article class="card" data-kind="static" data-reg="production"
       data-search="production उत्पादन प्रभाग मासिक निगरानी coupe कूप रजिस्टर timber काष्ठ बल्ली ठेगरी bamboo बांस विदोहन auction नीलामी उर्दना काष्ठागार forest revenue वन राजस्व 0406 प्रपत्र loss हानि प्रकरण monthly monitoring">
@@ -792,6 +803,7 @@ const REGISTER_LINKS = {
   nursery:    "./nursery-monitoring.html",
   gem:        "./gem-ledger.html",
   gis:        "https://72.61.174.147:8443/",   /* GIS Monitoring System on the DFO VPS (login required) */
+  wildlife:   "",  /* Wildlife — not built yet */
   project:    ""   /* Project Preparation — not built yet */
 };
 
@@ -799,7 +811,7 @@ const REGISTER_LINKS = {
 const REG_NAMES = {
   fca:"FCA Diversion Cases", campa25:"CAMPA APO 2025-26", campa25w:"CAMPA APO 2025-26 – स्थलवार कार्य", campa26:"CAMPA APO 2026-27", campa26w:"CAMPA APO 2026-27 – प्रथम वर्ष कार्य", avifauna:"Avi Fauna Development 2026-27", campaf7:"CAMPA Form 7 and Form 14",
   regular:"Regular Head व्यय", regmon:"Regular APO 2026-27 – Project Monitor", regwork:"Regular APO 2026-27 – कार्य विवरण वार", plantation:"Plantation & Nursery",
-  material:"Material Purchase", court:"Court Cases", protection:"वन सुरक्षा पंजी", production:"Production", shikayat:"शिकायत पंजी", vyay3:"व्यय-III समेकित निधि", jfmbal:"वन प्रबंधन समिति बजट", nursery:"रोपणी निगरानी", gem:"जेम पंजी", gis:"GIS Monitoring System", project:"Project Preparation"
+  material:"Material Purchase", court:"Court Cases", protection:"वन सुरक्षा पंजी", wildlife:"वन्यजीव", production:"Production", shikayat:"शिकायत पंजी", vyay3:"व्यय-III समेकित निधि", jfmbal:"वन प्रबंधन समिति बजट", nursery:"रोपणी निगरानी", gem:"जेम पंजी", gis:"GIS Monitoring System", project:"Project Preparation"
 };
 
 (function(){
@@ -829,7 +841,7 @@ const REG_NAMES = {
     const eff = effective(), unset = [];
     IDS.forEach(function(id){
       const url = (eff[id]||"").trim(), isSet = url.length>0;
-      if(!isSet && id!=="project") unset.push(id);       // project = 'in preparation', not an error
+      if(!isSet && id!=="project" && id!=="wildlife") unset.push(id);       // project = 'in preparation', not an error
       $$('[data-open="'+id+'"]').forEach(function(el){
         const isCardBtn = el.classList.contains('open');
         if(isSet){
@@ -840,7 +852,7 @@ const REG_NAMES = {
         } else {
           el.removeAttribute('href');                    // an <a> with no href is inert — no listener needed
           el.classList.add('na');
-          if(isCardBtn && id!=="project"){ el.classList.add('disabled'); el.setAttribute('aria-disabled','true'); }
+          if(isCardBtn && id!=="project" && id!=="wildlife"){ el.classList.add('disabled'); el.setAttribute('aria-disabled','true'); }
         }
       });
     });
