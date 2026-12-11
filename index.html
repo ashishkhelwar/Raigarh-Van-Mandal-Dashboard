@@ -498,6 +498,18 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
       <div class="card-foot" style="display:flex;flex-wrap:wrap;gap:8px"><a class="open" data-open="regmon" target="_blank" rel="noopener">Project Monitor <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="open" data-open="regwork" target="_blank" rel="noopener"><span class="deva">कार्य विवरण वार</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </article>
 
+    <!-- 4B · पर्यावरण वानिकी – नगर वन (Nagar Van) -->
+    <article class="card" data-kind="live" data-reg="nagarvan"
+      data-search="nagar van नगर वन पर्यावरण वानिकी paryavaran vaniki phase 2 phase 3 estimate procurement gem tender cement sand gitti tmt size boulder material list scrutiny rohit mudaliar">
+      <div class="spine"></div>
+      <div class="card-body">
+        <div class="folio"><span class="no">Folio IV-B</span><span class="badge live">HTML · 11 Dec 2026</span></div>
+        <h3 class="deva">पर्यावरण वानिकी – नगर वन हेड<span class="hi">Nagar Van, Raigarh · Phase 2 &amp; 3 · estimates · material procurement</span></h3>
+        <div class="upd deva">A.S. ₹709.23 L · Phase 2 ₹192.07 L + Phase 3 ₹495.49 L (revised 06-11-2026)<br>18 materials — GeM bids, stage, next action · work-wise material matrix · estimate scrutiny</div>
+      </div>
+      <div class="card-foot"><a class="open" data-open="nagarvan" target="_blank" rel="noopener"><span class="deva">नगर वन</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </article>
+
     <!-- 5 · Plantation -->
     <article class="card" data-kind="live" data-reg="plantation"
       data-search="plantation nursery monitoring progress expenditure sites species github pages live google sheet afforestation seedling">
@@ -694,6 +706,10 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
           <td class="q"><b>Regular APO 2026-27</b> — <b>कार्य विवरण वार</b>: each activity (सीमांकन, सुरक्षा, CPT, बोल्डर बांध…) totalled across works with quantity, राशि, व्यय, शेष</td>
           <td class="go"><a data-open="regwork"><span class="fno">IV-A ·</span> <span class="deva">कार्य विवरण वार</span></a></td>
         </tr>
+        <tr data-search="nagar van नगर वन पर्यावरण वानिकी estimate phase procurement gem cement sand gitti tmt boulder">
+          <td class="q"><b>पर्यावरण वानिकी – नगर वन</b>: Phase 2 &amp; 3 estimates, material procurement and GeM bid status</td>
+          <td class="go"><a data-open="nagarvan"><span class="fno">IV-B ·</span> <span class="deva">नगर वन</span></a></td>
+        </tr>
         <tr data-search="plantation site species nursery stock progress expenditure seedling afforestation">
           <td class="q">A <b>plantation site, species, nursery stock</b>, plantation progress or expenditure</td>
           <td class="go"><a data-open="plantation"><span class="fno">V ·</span> Plantation &amp; Nursery</a></td>
@@ -796,6 +812,7 @@ const REGISTER_LINKS = {
   regular:    "./regular-expenditure.html",
   regmon:     "regular-apo-2026-27-monitor.html",
   regwork:    "regular-apo-2026-27-monitor.html#work",
+  nagarvan:   "./nagar-van-2026-27.html",
   plantation: "./plantation.html",
   material:   "./material-purchase.html",
   court:      "./court-cases.html",
@@ -814,7 +831,7 @@ const REGISTER_LINKS = {
 /* Friendly names for the banner */
 const REG_NAMES = {
   fca:"FCA Diversion Cases", campa25:"CAMPA APO 2025-26", campa25w:"CAMPA APO 2025-26 – स्थलवार कार्य", campa26:"CAMPA APO 2026-27", campa26w:"CAMPA APO 2026-27 – प्रथम वर्ष कार्य", avifauna:"Avi Fauna Development 2026-27", campaf7:"CAMPA Form 7 and Form 14",
-  regular:"Regular Head व्यय", regmon:"Regular APO 2026-27 – Project Monitor", regwork:"Regular APO 2026-27 – कार्य विवरण वार", plantation:"Plantation & Nursery",
+  regular:"Regular Head व्यय", regmon:"Regular APO 2026-27 – Project Monitor", regwork:"Regular APO 2026-27 – कार्य विवरण वार", nagarvan:"पर्यावरण वानिकी – नगर वन", plantation:"Plantation & Nursery",
   material:"Material Purchase", court:"Court Cases", protection:"वन सुरक्षा पंजी", wildlife:"वन्यजीव डेटाबेस", production:"Production", shikayat:"शिकायत पंजी", vyay3:"व्यय-III समेकित निधि", jfmbal:"वन प्रबंधन समिति बजट", nursery:"रोपणी निगरानी", gem:"जेम पंजी", gis:"GIS Monitoring System", project:"Project Preparation"
 };
 

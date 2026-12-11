@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nagar Van Procurement Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: office register — summary strip, stage pipeline, material register, work-wise matrix */
+:root{
+  --bg:#f5f6f2; --panel:#ffffff; --ink:#1d2621; --muted:#5d6a62; --line:#dde2da;
+  --accent:#2f6b4f; --accent-soft:#e3efe7;
+  --ok:#2f7d4a; --ok-bg:#e2f2e7; --warn:#a2650c; --warn-bg:#fbf0dc; --crit:#b23b2e; --crit-bg:#f9e3df;
+  --info:#285f8f; --info-bg:#e1ecf6; --idle:#6b746e; --idle-bg:#eceee9;
+  --heat:47,107,79;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121714; --panel:#1a211d; --ink:#e4ebe6; --muted:#9aa89f; --line:#2c3630;
+  --accent:#7cc39c; --accent-soft:#213229;
+  --ok:#7fd29a; --ok-bg:#1d3326; --warn:#e9b25a; --warn-bg:#3a2d16; --crit:#f08a7c; --crit-bg:#3c211d;
+  --info:#8dbde6; --info-bg:#1b2c3b; --idle:#a3aca6; --idle-bg:#262d29; --heat:124,195,156; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121714; --panel:#1a211d; --ink:#e4ebe6; --muted:#9aa89f; --line:#2c3630;
+  --accent:#7cc39c; --accent-soft:#213229;
+  --ok:#7fd29a; --ok-bg:#1d3326; --warn:#e9b25a; --warn-bg:#3a2d16; --crit:#f08a7c; --crit-bg:#3c211d;
+  --info:#8dbde6; --info-bg:#1b2c3b; --idle:#a3aca6; --idle-bg:#262d29; --heat:124,195,156; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+.wrap{max-width:1280px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{margin:2px 0 0;font-size:28px;line-height:1.15;text-wrap:balance}
+h2{margin:0;font-size:16px}
+.asof{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:2px;min-width:0}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-size:22px;font-weight:600}
+.tile .s{font-size:12px;color:var(--muted)}
+.tile.alert{border-color:var(--warn);background:var(--warn-bg)}
+.pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.pipe div{padding:10px 12px;border-right:1px solid var(--line);display:grid;gap:2px}
+.pipe div:last-child{border-right:0}
+.pipe b{font-family:var(--mono);font-size:20px}
+.pipe span{font-size:12px;color:var(--muted)}
+.pipe .on{background:var(--accent-soft)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:12px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right}
+.mat{font-weight:600}
+.sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.pill{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:2px 7px;white-space:nowrap}
+.st-0{background:var(--idle-bg);color:var(--idle)}
+.st-1,.st-2{background:var(--info-bg);color:var(--info)}
+.st-3,.st-4{background:var(--warn-bg);color:var(--warn)}
+.st-5,.st-6{background:var(--ok-bg);color:var(--ok)}
+.mode{font-size:12px;white-space:nowrap}
+.mode.tbd{color:var(--crit);font-weight:600}
+.flag{color:var(--crit)}
+.est{font-size:11px;color:var(--muted)}
+ol.todo{margin:0;padding-left:20px;display:grid;gap:6px}
+ol.todo li b{font-weight:600}
+.matrix td,.matrix th{padding:6px 7px;text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap}
+.matrix th{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:11px;white-space:normal;min-width:64px;vertical-align:bottom}
+.matrix td:first-child,.matrix th:first-child{text-align:left;font-family:var(--sans);position:sticky;left:0;background:var(--panel);min-width:190px}
+.matrix tfoot td{font-weight:600;border-top:1px solid var(--ink)}
+.matrix tr.ph td{font-weight:600;background:var(--bg);border-top:1px solid var(--ink)}
+.note{font-size:12px;color:var(--muted);margin:0}
+@media (max-width:760px){.pipe{grid-template-columns:repeat(4,minmax(0,1fr))}.pipe div{border-bottom:1px solid var(--line)}h1{font-size:23px}.asof{text-align:left}}
+/* Phone: register rows become cards, tiles 2-up, compact pipeline and matrix */
+@media (max-width:640px){
+  .wrap{padding-block:16px 40px;gap:14px}
+  h1{font-size:21px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tile{padding:10px 12px}.tile .v{font-size:18px}
+  .pipe div{padding:8px}.pipe b{font-size:17px}.pipe span{font-size:11px;line-height:1.2}
+  section{padding:12px}
+  .chip{padding:6px 12px}
+  #reg thead{display:none}
+  #reg,#reg tbody,#reg tr,#reg td{display:block;width:100%}
+  #reg tr{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:10px;background:var(--panel)}
+  #reg td{border:0;padding:3px 0;text-align:left}
+  #reg td[data-l]::before{content:attr(data-l);display:inline-block;min-width:76px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  #reg td.r .sub{display:inline;margin-left:6px}
+  #reg td.c-num{display:none}
+  #reg td.c-mat{padding-bottom:6px;font-size:14px}
+  #reg td.c-next{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
+  .matrix td:first-child,.matrix th:first-child{min-width:130px;max-width:150px;white-space:normal}
+}
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+.comp td{padding:6px 8px}.comp td.r{font-family:var(--mono);white-space:nowrap}
+.comp .barc{width:38%}.comp .b{height:8px;border-radius:2px;background:rgba(var(--heat),.55)}
+.comp tfoot td{font-weight:600;border-top:1px solid var(--ink)}
+.rv td{padding:7px 8px}.sev{font-size:11px;font-weight:600;border-radius:4px;padding:2px 6px;white-space:nowrap}
+.sev.high{background:var(--crit-bg);color:var(--crit)}.sev.med{background:var(--warn-bg);color:var(--warn)}.sev.low{background:var(--idle-bg);color:var(--idle)}
+.note{margin:0;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="eyebrow">Raigarh Forest Division · Procurement Desk</div>
+    <h1>Nagar Van, Raigarh: Procurement Register</h1>
+    <div class="sub">Development of Nagar Van, Phase-2 (₹1.92 Cr) &amp; Phase-3 (₹4.95 Cr) · revised estimates 06-11-2026 · 18 materials · 2026-27</div>
+  </div>
+  <div class="asof">Updated <span id="asof"></span><br>Source: Phase 2 &amp; Phase 3 new material lists (11-12-2026)</div>
+</header>
+
+<div class="tiles" id="tiles"></div>
+<div class="pipe" id="pipe" aria-label="Items at each stage"></div>
+
+<section>
+  <h2>Project &amp; revised estimates</h2>
+  <div class="tiles" id="ptiles"></div>
+  <div class="proj" id="proj"></div>
+  <p class="note">Revised estimates by Rohit Mudaliar Architects, Raipur, dated 06-11-2026. Each amount is SOR + non-SOR + electrification + plumbing + contingencies + architect fees. Sanction: CG Govt letter FINACC/7805/2026-FOREST dt 05-10-2026 (A.S. ₹709.23 L); budget 2026-27 ₹200 L under 10-4406 (2536) #27 (006).</p>
+  <div id="rvwrap"></div>
+</section>
+
+<section>
+  <div class="bar">
+    <h2>Material register</h2>
+    <div class="chips" id="filters" role="group" aria-label="Filter by mode"></div>
+  </div>
+  <div class="scroll">
+    <table id="reg">
+      <thead><tr>
+        <th>#</th><th>Material</th><th class="r">Quantity</th><th>Mode</th><th class="r">Value (₹)</th>
+        <th>Stage</th><th>GeM bid / dates</th><th>Next action</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note">Value: <b>ETV</b> = estimated tender value in the tender document. <span class="est">est.</span> = rough value from the 22-10-2026 office estimate rates; to be confirmed by quotation or GeM before any tender.</p>
+</section>
+
+<section>
+  <h2>Pending decisions</h2>
+  <ol class="todo" id="todo"></ol>
+</section>
+
+<section>
+  <h2>Work-wise material requirement</h2>
+  <div class="scroll"><table class="matrix" id="matrix"></table></div>
+  <p class="note">Quantities from the Phase 2 and Phase 3 new material lists (11-12-2026), grouped by phase with phase subtotals. Phase 2 list is partly from the old estimate version (café, kids zone, entrance gate, podium) — recheck against the revised xlsx. The Pathways CC drain row (added 31-10-2026) is not in these lists but is included in the cement, sand and gitti tenders. Darker cells show the works taking the larger share of a material.</p>
+</section>
+
+</div>
+
+<script>
+/* ============ DATA: edit here ============
+   stage: 0 Planned · 1 Drafted · 2 Reviewed · 3 Published on GeM · 4 Bids opened · 5 Order placed · 6 Supplied
+   mode:  "GeM tender" | "Direct order" | "Quotation" | "To decide"                                          */
+const UPDATED = "11-12-2026";
+const STAGES = ["Planned","Drafted","Reviewed","Published","Bids opened","Order placed","Supplied"];
+
+const ITEMS = [
+ {key:"cement", name:"PPC Cement (fly ash based)", spec:"IS 1489 (Part 1), 50 kg bags", qty:11399, unit:"bags", mode:"GeM tender", value:3400000, etv:true, stage:3,
+  bid:"GEM/2026/B/8244453", dates:"Re-published 05-11-2026 · Closes 26-11-2026 18:00 · Opens 27-11-2026 18:00", close:"2026-11-26T18:00",
+  next:"Bid opened 27-11-2026 — evaluation / order status to be updated", flag:true},
+ {key:"sand", name:"River Bed Sand", spec:"IS 383 Zone II/III, loose", qty:1629.45, unit:"Cmt", mode:"GeM tender", value:1400000, etv:true, stage:3,
+  bid:"GEM/2026/B/8360384 (2nd Call)", dates:"1st round 8244678 · 2nd Call published 07-12-2026 · Closes 21-12-2026 17:00 · Opens 22-12-2026 17:00", close:"2026-12-21T17:00",
+  next:"Corrigendum before 21-12: set MSE/Start-up exemption for Past Performance (letter 2654, ETV ≤ 30 L) and re-upload corrected 2nd Call ATC (cover + 2654 clauses). Amounts OK; order 1,629.45 Cmt", flag:true},
+ {key:"gitti", name:"Coarse Aggregate (Gitti)", spec:"IS 383 · 20 mm 34,020 + 40 mm 4,860 packets of 50 kg (= 1,296 Cmt)", qty:38880, unit:"packets", mode:"GeM tender", value:2400000, etv:true, stage:3,
+  bid:"GEM/2026/B/8244631", dates:"Re-published 05-11-2026 · Closes 26-11-2026 17:00 · Opens 27-11-2026 17:00", close:"2026-11-26T17:00",
+  next:"Bid opened 27-11-2026 — evaluation / order status to be updated", flag:true},
+ {key:"tmt", name:"TMT Bar Fe500/Fe500D", spec:"IS 1786 · 8 mm 10,000 + 10 mm 8,000 + 12 mm 8,000 kg", qty:26000, unit:"kg", mode:"GeM tender", value:1600000, etv:true, stage:3,
+  bid:"GEM/2026/B/8360235 (2nd Call)", dates:"1st round 8244749 · 2nd Call published 07-12-2026 · Closes 21-12-2026 17:00 · Opens 22-12-2026 17:00", close:"2026-12-21T17:00",
+  next:"Corrigendum before 21-12: set MSE/Start-up exemption for Past Performance (letter 2654, ETV ≤ 30 L) and re-upload corrected 2nd Call ATC. New Phase 3 list: Open-air theatre TMT 8,968.75 kg (was 896.75) → total need 34,851.72 kg vs 26,000 kg tendered — ≈ 8,852 kg more to procure", flag:true},
+ {key:"brick", name:"Bricks", spec:"Fly ash or red (to confirm)", qty:10245, unit:"nos", mode:"To decide", value:50000, etv:true, stage:2,
+  next:"Decide brick type and tender vs direct GeM purchase", flag:true},
+ {key:"moorum", name:"Moorum", spec:"", qty:2654.26, unit:"Cum", mode:"GeM tender", value:796278, stage:0,
+  next:"Give rate per Cum so the 6th tender can be drafted", flag:true},
+ {key:"steel", name:"Steel angle / channel", spec:"Structural steel", qty:16126.83, unit:"kg", mode:"To decide", value:1161132, stage:0, next:"Confirm rate and mode"},
+ {key:"shutter", name:"Shuttering", spec:"Hire or contractor's plant", qty:4922.35, unit:"sqm", mode:"To decide", value:null, stage:0, next:"Decide hire / labour contract"},
+ {key:"kerb", name:"Precast concrete kerb", spec:"", qty:2317.63, unit:"m", mode:"To decide", value:417173, stage:0, next:"Confirm rate and mode"},
+ {key:"b60", name:"Boulder 60 mm", spec:"WBM", qty:686.13, unit:"Cum", mode:"To decide", value:1097808, stage:0, next:"Confirm rate and mode"},
+ {key:"sizeb", name:"Size boulder", spec:"22 cm grouted stone, granite/basalt · masonry", qty:4050, unit:"Cum", mode:"GeM tender", value:3600000, etv:true, stage:2,
+  next:"Tender drafted & reviewed 11-12-2026; APCCF approval letter ready (ETV > 30 L). HOD to confirm Annexure III size range / measurement basis, then send for approval", flag:true},
+ {key:"enamel", name:"Enamel paint", spec:"Synthetic enamel", qty:379.9, unit:"L", mode:"To decide", value:113970, stage:0, next:"Confirm rate and mode"},
+ {key:"chaukhat", name:"Wooden chaukhat", spec:"Unit to confirm", qty:1, unit:"", mode:"To decide", value:55000, stage:0, next:"Confirm size and unit"},
+ {key:"paver", name:"Paver block", spec:"Interlocking", qty:1010, unit:"sqm", mode:"To decide", value:404000, stage:0, next:"Confirm rate and mode"},
+ {key:"profile", name:"Profile sheet", spec:"Pre-coated roof sheet", qty:48, unit:"sqm", mode:"To decide", value:21600, stage:0, next:"Confirm rate and mode"},
+ {key:"gsb", name:"GSB", spec:"Granular sub-base", qty:60, unit:"Cum", mode:"To decide", value:null, stage:0, next:"Rate needed"},
+ {key:"emulsion", name:"Emulsion paint", spec:"", qty:106.8, unit:"L", mode:"To decide", value:37380, stage:0, next:"Confirm rate and mode"},
+ {key:"hume", name:"Hume pipe 1200 mm dia", spec:"NP-2", qty:50, unit:"m", mode:"To decide", value:325000, stage:0, next:"Confirm rate and mode"},
+];
+
+const WORKS = [
+ ["Entrance gate renovation",{cement:12.48,sand:1.73,emulsion:36.8},"Phase 2"],
+ ["Toilet renovation",{cement:3.9,sand:0.54,emulsion:12},"Phase 2"],
+ ["Bamboo gate",{cement:68.42,sand:3.62,gitti:7.31,tmt:716,shutter:16},"Phase 2"],
+ ["Cactus garden development",{cement:168.87,sand:98.73,gitti:12.9,brick:6000,shutter:75,b60:28.35,moorum:14.18,emulsion:58,paver:210},"Phase 2"],
+ ["Cafe development",{cement:586.7,sand:35.79,gitti:68.13,brick:3960,shutter:171.6},"Phase 2"],
+ ["Renovation of gazebo",{cement:43.71,sand:4.34,gitti:2.2,enamel:27},"Phase 2"],
+ ["Upgradation of podium",{cement:1941.62,sand:135.22,gitti:250.38,moorum:1263.75},"Phase 2"],
+ ["Watch tower renovation",{cement:23.79,sand:3.29,enamel:73.2},"Phase 2"],
+ ["Kids zone & sensory garden",{cement:1590.67,sand:577.72,gitti:83.89,steel:4247.8,tmt:7695,shutter:151.2,hume:50,enamel:119.42},"Phase 2"],
+ ["Trellis development",{cement:940.16,sand:51.56,gitti:103.98,steel:5268.57,tmt:8568,shutter:47.52,enamel:39.2},"Phase 2"],
+ ["Small gazebo",{cement:96.54,sand:5.15,gitti:10.4,steel:1227.36,tmt:1176.88,shutter:45.41,enamel:19.37},"Phase 2"],
+ ["Big gazebo",{cement:112.98,sand:6.12,gitti:12.35,steel:1450.92,tmt:1351.67,shutter:134.69,enamel:23.87},"Phase 2"],
+ ["Benches",{cement:13.23,sand:0.96,gitti:0.95,tmt:74.81,shutter:10.1},"Phase 2"],
+ ["Entrance plaza",{cement:1023.4,sand:106.85,gitti:133.66,moorum:274.64,steel:2492.32,tmt:1779.54,shutter:117.12},"Phase 3"],
+ ["Pathways",{kerb:2317.63,b60:469.32,sizeb:3476.45,moorum:234.66},"Phase 3"],
+ ["Bridge renovation & widening",{cement:111.01,sand:23,gitti:11.87,tmt:1156.6,shutter:72.56,enamel:21.08,chaukhat:1},"Phase 3"],
+ ["Open-air theatre",{cement:698.11,sand:228.75,gitti:70.39,b60:188.46,sizeb:572,moorum:752.03,tmt:8968.75,shutter:427,enamel:21,paver:475},"Phase 3"],
+ ["Bicycle stand",{cement:222.48,sand:81.27,gitti:24.44,moorum:25,profile:48,steel:1439.86,tmt:2014.66,shutter:74.05,enamel:35.76,paver:25},"Phase 3"],
+ ["Dustbins",{cement:3.07,sand:0.33,gitti:0.19,brick:285},"Phase 3"],
+ ["Parking area",{cement:157.07,sand:20.52,gitti:17.03,moorum:90,tmt:1275,shutter:120,gsb:60,paver:300},"Phase 3"],
+ ["Benches",{cement:13.23,sand:0.96,gitti:0.94,sizeb:0.86,tmt:74.81,shutter:10.1},"Phase 3"],
+ ["Pathways CC drain (2,300 m, added 31-10-2026)",{cement:3567,sand:243,gitti:486,shutter:3450},"Phase 3"],
+];
+
+const PROJECT = {as:70923000, budget:20000000, old:{"Phase 2":19991039,"Phase 3":54999906},
+ comps:{"Phase 2": [["Entrance Gate Structure Renovation", 153535], ["Toilet Renovation", 237483], ["Bamboo Garden Gate", 194031], ["Cactus Garden Development", 1010388], ["Café with Furnitures", 5365079], ["Renovation of Gazebo 3 Nos", 436316], ["Renovation of Watch Tower", 54327], ["Upgradation of Sitting Podium", 1403903], ["Kids Zone and Sensory Garden", 3864719], ["Trellis Development", 2708927], ["Small Gazebo 4 nos", 2212951], ["Large Gazebo 1 nos", 735544], ["Benches 21 nos", 538841], ["Creepers Development", 290831]], "Phase 3": [["Entrance Plaza (Pergola Structure, Cobblestone Flooring, Kiosk 5 nos, Renovation of Water Fountain)", 6100722], ["Pathways (Dressed Stone Flooring)", 3806865], ["RCC Drain 600x600mm 600 Rmt", 4867643], ["Kids Area (Activity, Knowledge and Information Centre )", 3630900], ["Adventure Zone", 1867320], ["Fitness Zone (Steel Gym Equipments 20 nos)", 1050400], ["Bridge Renovation and Widening", 1086124], ["Open-Air-Theatre (Retaining Wall and Stone Flooring)", 2779520], ["Bicycle Stand", 748319], ["Sculptures 17 nos", 5248001], ["Murals 8 Nos", 1803984], ["Dustbins 18 Nos", 161550], ["Parking 300 Sqm", 610963], ["Flower Garden", 627444], ["Lamp Posts 125 Nos (4m High 25W LED)", 5850000], ["Bamboo Experinece Centre", 6385444], ["DG Set 160 KVA", 1384257], ["Benches 60 nos", 1539546]]}};
+const REVIEW = [["Both", "All components", "3% architect fee and 1% contingency are built into every component amount (also on bought-out DG set, lamp posts, bamboo centre). Remove before TS / tender values.", "P3 ₹14.3 L + ₹4.8 L · P2 ₹5.5 L + ₹1.8 L", "high"], ["Both", "Electrification", "Still a flat % with no electrical BOQ — 5% even on kids play items, murals, bridge, parking, OAT, gates, podium; 15% on café. Lamp posts have no LT cable / trench / feeder pillar.", "P3 ₹8.5 L · P2 ₹12.1 L", "high"], ["Phase 3", "Non-SOR items", "≈62% of P3 base is non-SOR with no rate analysis or quotation: bamboo centre ₹61.4 L (₹21,850/sqm), lamp posts ₹45,000 each, 17 sculptures ₹50.5 L, cobblestone ₹2,860/sqm, 5 kiosks ₹14.9 L, murals ₹16.5 L.", "≈ ₹2.88 Cr unsupported", "high"], ["Phase 2", "Café, Trellis, Bamboo gate", "RCC and steel enlarged without design basis: café RCC 31.9→82.3 cum, steel 2,550→9,874 kg; trellis RCC 30.5→103.9 cum, steel 3,048→10,390 kg with same superstructure.", "≈ ₹20 L", "high"], ["Phase 2", "Entrance gate", "Roof/painting area inflated 184→896 sqm (correct painting ₹22,790, not ₹1,10,979; distemper ₹1,872, not ₹12,480).", "≈ ₹1 L", "high"], ["Phase 3", "Murals", "₹2,06,500 per 3.0×2.4 m panel (₹28,680/sqm) as lump sum incl. footing, columns, brickwork — SOR civil work to be split out.", "split needed", "med"], ["Phase 3", "Bamboo centre / OAT", "126 sqm of bamboo centre is at OAT stage, already priced in OAT (WBM + paver).", "≈ ₹1.2 L", "med"], ["Phase 3", "Pathway", "Length derived from area ÷ 2.5 then priced at 3 m width, plus unexplained +100 m (also flows to kerb).", "₹1.8–4.6 L", "med"], ["Phase 3", "OAT steel", "8,968.75 kg = 71.75 cum RCC × 125 kg/cum — consistent, but 125 kg/cum is highest in estimate (others 85–100).", "≈ ₹1.6 L at 100 kg/cum", "med"], ["Phase 3", "DG set 160 kVA", "₹13.3 L with no load calculation (visible lamp load ≈ 3.1 kW); no cabling/changeover/foundation; SOR item labelled non-SOR.", "load calc needed", "med"], ["Phase 3", "RCC drain 600 Rmt", "Steel 85 kg/cum = 25,245 kg (43% of drain cost), ₹7,800/Rmt, no design basis.", "design needed", "med"], ["Phase 3", "SOR mix", "Still mixed: CG RES 2021, CPWD DAR 2025 + CG PWD 2026 (flower garden), CG PWD E&M 2026 (DG set).", "—", "med"], ["Phase 2", "Café", "Kota stone +20% extra qty over SOR rate (₹3,26,757 not ₹3,92,109); slab soffit formwork ₹1.08 L — roof or floor?", "≈ ₹1.7 L", "med"], ["Phase 2", "Gate, watch tower", "Plaster still doubled as 'extra for design 100%'.", "≈ ₹17 k", "med"], ["Phase 2", "Kids zone", "Whole 450 sqm dug 1 m and refilled with 407.85 cum (was 50); hume pipe 20→50 m.", "≈ ₹4.1 L", "med"], ["Phase 2", "Sitting podium", "'Upgradation' priced as new 35 m podium (stone floor 961.6 sqm, murrum 721 cum) — confirm what exists.", "₹14.0 L total", "med"], ["Phase 2", "Non-SOR", "≈ ₹49.5 L (29%) without quotation: café walling, ceiling, tensile, kitchen LS ₹2 L, furniture; kids adventure LS ₹6.5 L, sensory LS ₹3 L; cactus pebbles ₹2,000/sqm.", "basis needed", "med"], ["Phase 2", "Material list", "Phase 2 material list is partly from the old version (café, kids zone, entrance gate, podium) — does not reconcile with revised xlsx.", "—", "med"], ["Both", "Fixed since 12-10-2026", "Kids-zone steel 10× error fixed (−₹12.5 L); gazebo shuttering ×6 fixed; duplicate labour lines removed; VR room dropped; koi pond & herbal garden dropped; P2 now single SOR (CG RES 2021, 30 rates verified); arithmetic, ABS and PDF agree.", "—", "low"]];
+
+const TODO = [
+ ["Sand & TMT 2nd Call corrigenda", "8360384 (sand) and 8360235 (TMT) close 21-12-2026 17:00: set MSE/Start-up Past Performance exemption (letter 2654) and re-upload corrected 2nd Call ATCs."],
+ ["Cement & Gitti", "8244453 and 8244631 opened 27-11-2026 — record evaluation / order status."],
+ ["Bricks (₹50,000)", "fly ash or red; floated tender or direct GeM purchase."],
+ ["Moorum", "rate per Cum needed to draft the tender."],
+ ["Revised estimates (06-11-2026)", "P2 ₹192.07 L + P3 ₹495.49 L = ₹687.56 L within A.S. ₹709.23 L. Before TS: remove built-in 3% architect fee + 1% contingency, get electrical BOQ, rate analysis / quotations for non-SOR (≈₹2.9 Cr P3, ≈₹50 L P2), design basis for enlarged RCC/steel (café, trellis, drain). See scrutiny table."],
+ ["TMT shortfall", "Phase 3 new list: Open-air theatre TMT is 8,968.75 kg (old list 896.75; confirmed in estimate = 71.75 cum × 125 kg/cum). Total need 34,851.72 kg vs 26,000 kg in the TMT tender — ≈ 8,852 kg more (option clause covers only +25% = 6,500 kg)."],
+ ["Size boulder", "tender (4,050 Cum, ETV ₹36 L) drafted and reviewed; confirm Annexure III size range, then send APCCF approval letter."],
+ ["Remaining 11 materials", "decide mode (GeM tender / direct order / quotation) and confirm rates. Steel angle/channel (≈₹12 lakh) and boulder 60 mm (≈₹11 lakh) are the large ones."],
+ ["Shuttering", "now 4,912.25 sqm incl. 3,450 sqm for the Pathways CC drain; decide hire / labour contract."],
+];
+/* ============ END DATA ============ */
+
+const inr = n => n==null ? "—" : n.toLocaleString("en-IN",{maximumFractionDigits:0});
+const qtyFmt = n => n.toLocaleString("en-IN",{maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.getElementById("asof").textContent = UPDATED;
+
+// tiles
+const tendered = ITEMS.filter(i=>i.stage>=3).reduce((a,i)=>a+(i.value||0),0);
+const ready = ITEMS.filter(i=>i.stage===2);
+const open = ITEMS.filter(i=>i.mode==="To decide").length;
+const nextClose = ITEMS.filter(i=>i.close && i.stage===3).sort((a,b)=>a.close.localeCompare(b.close))[0];
+let closeTile = `<div class="tile"><span class="k">Next bid closing</span><span class="v">—</span></div>`;
+if (nextClose){
+  const days = Math.ceil((new Date(nextClose.close) - new Date())/864e5);
+  closeTile = `<div class="tile${days<=7?" alert":""}"><span class="k">Next bid closing</span><span class="v">${days>0?days+" days":"Closed"}</span><span class="s">${esc(nextClose.name.split(" (")[0])} · ${nextClose.close.slice(8,10)}-${nextClose.close.slice(5,7)}-${nextClose.close.slice(0,4)} ${nextClose.close.slice(11)}</span></div>`;
+}
+document.getElementById("tiles").innerHTML = `
+ <div class="tile"><span class="k">Floated on GeM</span><span class="v">₹${inr(tendered)}</span><span class="s">${ITEMS.filter(i=>i.stage>=3).length} of ${ITEMS.length} materials</span></div>
+ <div class="tile"><span class="k">Drafted &amp; reviewed, not floated</span><span class="v">₹${inr(ready.reduce((a,i)=>a+(i.value||0),0))}</span><span class="s">${ready.map(i=>i.name.split(" ")[0]).join(", ")}</span></div>
+ ${closeTile}
+ <div class="tile"><span class="k">Mode not decided</span><span class="v">${open}</span><span class="s">materials need tender / direct / quotation decision</span></div>`;
+
+// pipeline
+const counts = STAGES.map((_,s)=>ITEMS.filter(i=>i.stage===s).length);
+document.getElementById("pipe").innerHTML = STAGES.map((s,k)=>`<div class="${counts[k]?"on":""}"><b>${counts[k]}</b><span>${s}</span></div>`).join("");
+
+// register
+const modes = ["All","GeM tender","Direct order","Quotation","To decide"];
+let filter = "All";
+try{ filter = localStorage.getItem("nv-filter") || "All"; }catch(e){}
+function renderFilters(){
+  document.getElementById("filters").innerHTML = modes.map(m=>{
+    const n = m==="All"?ITEMS.length:ITEMS.filter(i=>i.mode===m).length;
+    return `<button class="chip" id="f-${m.replace(/\s/g,"")}" aria-pressed="${m===filter}" data-m="${m}">${m} (${n})</button>`;
+  }).join("");
+}
+function renderReg(){
+  document.querySelector("#reg tbody").innerHTML = ITEMS.map((i,k)=>({i,k})).filter(({i})=>filter==="All"||i.mode===filter).map(({i,k})=>`
+   <tr>
+    <td class="num c-num">${k+1}</td>
+    <td class="c-mat"><span class="mat">${esc(i.name)}</span>${i.spec?`<span class="sub">${esc(i.spec)}</span>`:""}</td>
+    <td class="r num" data-l="Quantity">${qtyFmt(i.qty)} ${esc(i.unit)}</td>
+    <td data-l="Mode"><span class="mode${i.mode==="To decide"?" tbd":""}">${esc(i.mode)}</span></td>
+    <td class="r num" data-l="Value ₹">${inr(i.value)}${i.value!=null?`<span class="sub">${i.etv?"ETV":"est."}</span>`:""}</td>
+    <td data-l="Stage"><span class="pill st-${i.stage}">${STAGES[i.stage]}</span></td>
+    <td data-l="GeM bid">${i.bid?`<span class="num">${esc(i.bid)}</span><span class="sub">${esc(i.dates)}</span>`:`<span class="sub">—</span>`}</td>
+    <td class="c-next${i.flag?' flag':""}">${esc(i.next)}</td>
+   </tr>`).join("");
+}
+document.getElementById("filters").addEventListener("click",e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  filter = b.dataset.m; try{ localStorage.setItem("nv-filter",filter); }catch(e){}
+  renderFilters(); renderReg();
+});
+renderFilters(); renderReg();
+
+
+// project & estimates
+{const tot=ph=>PROJECT.comps[ph].reduce((a,c)=>a+c[1],0);
+ const p2=tot("Phase 2"),p3=tot("Phase 3"),L=n=>"₹"+(n/1e5).toLocaleString("en-IN",{maximumFractionDigits:2})+" L";
+ const head=PROJECT.as-p2-p3;
+ document.getElementById("ptiles").innerHTML=`
+ <div class="tile"><span class="k">Administrative approval</span><span class="v">${L(PROJECT.as)}</span><span class="s">Budget 2026-27: ${L(PROJECT.budget)}</span></div>
+ <div class="tile"><span class="k">Phase 2 (revised)</span><span class="v">${L(p2)}</span><span class="s">was ${L(PROJECT.old["Phase 2"])} · ${PROJECT.comps["Phase 2"].length} components</span></div>
+ <div class="tile"><span class="k">Phase 3 (revised)</span><span class="v">${L(p3)}</span><span class="s">was ${L(PROJECT.old["Phase 3"])} · ${PROJECT.comps["Phase 3"].length} components</span></div>
+ <div class="tile${head<0?" alert":""}"><span class="k">P2 + P3 vs A.S.</span><span class="v">${L(p2+p3)}</span><span class="s">${head>=0?"within A.S. by "+L(head):"exceeds A.S. by "+L(-head)}</span></div>`;
+ document.getElementById("proj").innerHTML=["Phase 2","Phase 3"].map(ph=>{const cs=PROJECT.comps[ph],t=tot(ph),mx=Math.max(...cs.map(c=>c[1]));
+  return `<div class="scroll"><table class="comp"><thead><tr><th>${ph}</th><th class="r">₹ lakh</th><th class="barc"></th></tr></thead><tbody>${
+   cs.map(([n,v],k)=>`<tr><td>${k+1}. ${esc(n)}</td><td class="r">${(v/1e5).toFixed(2)}</td><td class="barc"><div class="b" style="width:${(100*v/mx).toFixed(1)}%"></div></td></tr>`).join("")
+  }</tbody><tfoot><tr><td>Total</td><td class="r">${(t/1e5).toFixed(2)}</td><td></td></tr></tfoot></table></div>`}).join("");
+ if(REVIEW.length) document.getElementById("rvwrap").innerHTML=`<h2 style="margin-top:6px">Scrutiny of revised estimates</h2><div class="scroll"><table class="rv"><thead><tr><th>Phase</th><th>Component</th><th>Observation</th><th class="r">₹ impact</th><th>Severity</th></tr></thead><tbody>${
+  REVIEW.map(([ph,c,o,v,sv])=>`<tr><td>${esc(ph)}</td><td>${esc(c)}</td><td>${esc(o)}</td><td class="r num">${esc(v)}</td><td><span class="sev ${sv}">${sv}</span></td></tr>`).join("")}</tbody></table></div>`;
+}
+
+// pending decisions
+document.getElementById("todo").innerHTML = TODO.map(([a,b])=>`<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join("");
+
+// work-wise matrix
+const cols = ITEMS.map(i=>i.key);
+const tot = Object.fromEntries(cols.map(c=>[c,WORKS.reduce((a,[,m])=>a+(m[c]||0),0)]));
+const short = {cement:"Cement bags",sand:"Sand Cmt",gitti:"Gitti Cmt",tmt:"TMT kg",brick:"Brick nos",moorum:"Moorum Cum",steel:"Angle/ channel kg",shutter:"Shutter- ing sqm",kerb:"Kerb m",b60:"Boulder 60 mm Cum",sizeb:"Size boulder Cum",enamel:"Enamel L",chaukhat:"Chau- khat",paver:"Paver sqm",profile:"Profile sheet sqm",gsb:"GSB Cum",emulsion:"Emul- sion L",hume:"Hume pipe m"};
+const m = document.getElementById("matrix");
+m.innerHTML = `<thead><tr><th>Work</th>${cols.map(c=>`<th>${short[c]}</th>`).join("")}</tr></thead>
+<tbody>${["Phase 2","Phase 3"].map(ph=>{const ws=WORKS.filter(r=>r[2]===ph);
+  const sub=Object.fromEntries(cols.map(c=>[c,ws.reduce((a,[,m])=>a+(m[c]||0),0)]));
+  return `<tr class="ph"><td>${ph} (${ws.length} works)</td>${cols.map(c=>`<td>${sub[c]?qtyFmt(sub[c]):""}</td>`).join("")}</tr>`+
+  ws.map(([w,q],k)=>`<tr><td>${k+1}. ${esc(w)}</td>${cols.map(c=>{
+  const v=q[c]; if(!v) return "<td></td>";
+  const a=(0.08+0.5*v/tot[c]).toFixed(2);
+  return `<td style="background:rgba(var(--heat),${a})">${qtyFmt(v)}</td>`;}).join("")}</tr>`).join("");}).join("")}</tbody>
+<tfoot><tr><td>Total</td>${cols.map(c=>`<td>${qtyFmt(tot[c])}</td>`).join("")}</tr></tfoot>`;
+</script>
+</body>
+</html>
