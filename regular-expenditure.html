@@ -263,7 +263,7 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
       <div style="flex:1;min-width:260px">
         <h1>🌲 नियमित मद (Regular Head) व्यय अनुश्रवण — रायगढ़ वनमंडल 2026-27</h1>
         <h2>बजट शीर्ष: 10-2406 (आयोजनेत्तर) एवं 64-2406 (अनुसूचित जाति उपयोजना)</h2>
-        <div style="font-size:12px;opacity:.8;margin-top:4px">Data updated: 03 Nov 2026</div>
+        <div style="font-size:12px;opacity:.8;margin-top:4px">Data updated: 15 Dec 2026 · व्यय 30 नवंबर 2026 तक</div>
       </div>
       <button class="refresh-btn" onclick="loadData()">🔄 रिफ्रेश</button>
     </div>
@@ -313,9 +313,9 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
       <div class="chart-title">⚖️ मिलान — फॉर्म-7 (बजट आवंटन व व्यय) बनाम कार्यवार पंजी (Google Sheet)</div>
       <div class="rc-kpis" id="rc-kpi"></div>
       <div class="rc-note">
-        <b>दोनों आँकड़े अलग चीज़ें मापते हैं:</b> फॉर्म-7 में वनमंडल को मिला <b>पूरा बजट आवंटन</b> है — वेतन-भत्ते, कार्यालय व्यय, पूंजीगत, सिविल डिपॉजिट (CSR/DMF) व वन्यप्राणी सहित।
+        <b>दोनों आँकड़े अलग चीज़ें मापते हैं:</b> फॉर्म-7 में <b>कार्य मदों का आवंटन</b> है — पूंजीगत, सिविल डिपॉजिट (CSR/DMF) व वन्यप्राणी सहित; नवंबर के फॉर्म-7 में वेतन-भत्ते शामिल नहीं हैं (अक्टूबर के आँकड़े वेतन सहित थे)।
         कार्यवार पंजी में केवल वे <b>कार्य</b> हैं जिनकी स्वीकृति शीट में दर्ज की गई है। "अंतर" = आवंटन का वह भाग जिसके कार्य/मद पंजी में दर्ज नहीं हैं।
-        कार्यवार पंजी का व्यय भी अद्यतन नहीं है — फॉर्म-7 का व्यय ही आधिकारिक है।
+        कार्यवार पंजी (APO Entry 2026-27) का व्यय 30 नवंबर 2026 तक है और हर योजना में फॉर्म-7 से मेल खाता है।
       </div>
       <div class="table-scroll"><table id="rc-table">
         <thead><tr><th class="l">बजट शीर्ष</th><th class="l">योजना</th><th>फॉर्म-7 आवंटन</th><th>फॉर्म-7 कुल व्यय</th><th>कार्यवार स्वीकृत</th><th>कार्यवार व्यय</th><th>अंतर (आवंटन − स्वीकृत)</th><th class="l">कारण</th></tr></thead>
@@ -361,7 +361,7 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
       </table>
     </div></div>
     <div id="f7-note" style="font-size:12.5px;color:var(--muted);margin-top:10px">
-      स्रोत: फॉर्म-7 (क) मासिक आय-व्यय विवरण (Form_7K October-2026.xls), वनमंडल रायगढ़ &middot; Google Sheet टैब <b>Form7</b> &middot; आयोजनेत्तर, आयोजना (10-2406, 10-4406 पूंजीगत, 41, 64), सिविल डिपॉजिट 8443 एवं वन्यप्राणी — सभी शीर्ष; वेतन-भत्ते सहित। यह योजना-स्तरीय आँकड़े हैं, कार्यवार नहीं।
+      स्रोत: फॉर्म-7 मासिक व्यय विवरण — कार्य मद (Form_7 November-2026.xls), वनमंडल रायगढ़; चालू माह व्यय का मिलान फॉर्म-14 (नवंबर 2026) से किया गया &middot; Google Sheet टैब <b>Form7</b> &middot; वेतन-भत्ते इसमें शामिल नहीं, इसलिए कुल राशि की तुलना अक्टूबर (फॉर्म-7 क, वेतन सहित) से न करें। यह योजना-स्तरीय आँकड़े हैं, कार्यवार नहीं।
     </div>
   </div>
 
@@ -574,23 +574,22 @@ let F7ROWS=null;
 function renderRecon(){
   if(!F7ROWS||!ALL.length) return;
   const codeOf=s=>{const m=String(s).match(/\((\d+)\)/); return m?String(+m[1]):'';};
-  const W={}; ALL.forEach(w=>{ const c=codeOf(w.scheme); if(!c) return; const k=(String(w.budgetHead).startsWith('64')?'64':'10')+'|'+c;
+  const W={}; ALL.forEach(w=>{ const c=codeOf(w.scheme); if(!c) return; const k=String(w.budgetHead).slice(0,7)+'|'+c;
     (W[k]=W[k]||{s:0,x:0,n:0,name:w.scheme}); W[k].s+=w.sanctioned; W[k].x+=w.spent; W[k].n++; });
   const used=new Set(), L=[];
-  F7ROWS.forEach(r=>{ const h=r.sec.startsWith('64')?'64':r.sec.startsWith('10-2406')&&!/वन्यप्राणी/.test(r.sec)?'10':null;
-    let k=h?h+'|'+String(+r.code):null; if(k&&!W[k]) k=null;
-    if(!k&&!h&&!/वन्यप्राणी|8443|4406/.test(r.sec)){ const alt=['10','64'].map(x=>x+'|'+String(+r.code)).find(x=>W[x]&&!used.has(x)); if(alt) k=alt; }
+  F7ROWS.forEach(r=>{ const k=r.sec.slice(0,7)+'|'+String(+r.code);
     const w=k&&!used.has(k)?W[k]:null; if(w) used.add(k);
     let why='';
     if(/8443/.test(r.sec)) why='सिविल डिपॉजिट (CSR/DMF) — कार्य पंजी में नहीं';
-    else if(/वन्यप्राणी/.test(r.sec)) why='वन्यप्राणी मद — कार्य पंजी में नहीं';
-    else if(/4406/.test(r.sec)) why='पूंजीगत मद — कार्य पंजी में नहीं';
-    else if(['3877','3836','813','535','2901'].includes(String(+r.code))) why='वेतन-भत्ते/स्थापना व्यय आवंटन में शामिल'+(w?'':'; कार्य पंजी में नहीं');
+    else if(!w&&/वन्यप्राणी/.test(r.sec)) why='वन्यप्राणी मद — कार्य पंजी में नहीं';
+    else if(!w&&/4406/.test(r.sec)) why='पूंजीगत मद — कार्य पंजी में नहीं';
     else if(!w) why='योजना के कार्य पंजी में दर्ज नहीं';
+    else if(w.s-r.al>2) why='पंजी में फॉर्म-7 से अधिक आवंटन दर्ज'+(+r.code===2962?' (कूप 7 द्वितीय वर्ष ₹96.79 लाख फॉर्म-7 में नहीं)':'');
     else if(r.al-w.s>0.5*r.al) why='आधे से अधिक आवंटन के कार्य दर्ज नहीं';
     else if(r.al>w.s) why='कुछ कार्य दर्ज नहीं';
+    else why='मिलान सही';
     L.push({sec:r.sec,name:`(${r.code}) ${r.name}`,al:r.al,to:r.to,ws:w?w.s:0,wx:w?w.x:0,why}); });
-  Object.keys(W).filter(k=>!used.has(k)).forEach(k=>L.push({sec:k.startsWith('64')?'64-2406':'10-2406',name:W[k].name,al:0,to:0,ws:W[k].s,wx:W[k].x,why:'फॉर्म-7 में आवंटन नहीं / अन्य शीर्ष में'}));
+  Object.keys(W).filter(k=>!used.has(k)).forEach(k=>L.push({sec:k.slice(0,7),name:W[k].name,al:0,to:0,ws:W[k].s,wx:W[k].x,why:'फॉर्म-7 में आवंटन नहीं / अन्य शीर्ष में'}));
   const S=f=>L.reduce((a,x)=>a+x[f],0), AL=S('al'),TO=S('to'),WS=S('ws'),WX=S('wx');
   const card=(c,l,v,s)=>`<div class="rc-k ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   document.getElementById('rc-kpi').innerHTML=
