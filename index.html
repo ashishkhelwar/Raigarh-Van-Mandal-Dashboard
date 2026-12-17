@@ -620,6 +620,18 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
       <div class="card-foot"><a class="open" data-open="nursery" target="_blank" rel="noopener"><span class="deva">रोपणी निगरानी</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </article>
 
+    <!-- 12 · Project Preparation -->
+    <article class="card" data-kind="live" data-reg="project"
+      data-search="project preparation परियोजना तैयारी dpr proposal planning estimate प्राक्कलन norms दर plantation वृक्षारोपण ca campa क्षतिपूर्ति सिंचित असिंचित बांस सागौन rdf rdbf anr pwc wsm smc nursery रोपणी">
+      <div class="spine"></div>
+      <div class="card-body">
+        <div class="folio"><span class="no">Folio XII</span><span class="badge live">Online tool</span></div>
+        <h3 class="deva">परियोजना तैयारी<span class="hi">Project Estimates · Plantation · RDF · RDBF · ANR · PWC · WSM · SMC · Nursery</span></h3>
+        <div class="upd deva">स्वीकृत मानदंड दरों पर वर्षवार प्राक्कलन · Excel / PDF</div>
+      </div>
+      <div class="card-foot"><a class="open" data-open="project" target="_blank" rel="noopener"><span class="deva">प्राक्कलन तैयार करें</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </article>
+
     <!-- 13 · GeM Ledger -->
     <article class="card" data-kind="static" data-reg="gem"
       data-search="gem जेम ledger पंजी contract अनुबंध material procurement सामग्री क्रय register bid बोली l1 seller विक्रेता gemc pahad mandir पहाड़ मंदिर dmf eco tourism high mast tmt">
@@ -641,17 +653,6 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
         <div class="upd deva">उपग्रह आधारित वन परिवर्तन चेतावनी (साप्ताहिक) · 88 वृक्षारोपण सीमाएँ · कक्ष / बीट / परिक्षेत्र मानचित्र</div>
       </div>
       <div class="card-foot"><a class="open" data-open="gis" target="_blank" rel="noopener">GIS Monitoring System <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-    </article>
-
-    <!-- 12 · Project Preparation -->
-    <article class="card dim" data-kind="wait" data-reg="project"
-      data-search="project preparation परियोजना तैयारी dpr proposal scoped coming soon planning">
-      <div class="spine"></div>
-      <div class="card-body">
-        <div class="folio"><span class="no">Folio XII</span><span class="badge wait">In preparation</span></div>
-        <h3 class="deva">परियोजना तैयारी<span class="hi">Project Preparation</span></h3>
-      </div>
-      <div class="card-foot"><a class="open disabled" data-open="project" aria-disabled="true"><span class="deva">परियोजना तैयारी</span> · soon</a></div>
     </article>
 
   </div>
@@ -742,9 +743,9 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
           <td class="q">A <b>nursery (रोपणी)</b> under CAMPA or VB-G RAM G — plant stock, store, muster, inspection, or <b>सामग्री क्रय स्थिति</b></td>
           <td class="go"><a data-open="nursery"><span class="fno">XI ·</span> रोपणी निगरानी</a></td>
         </tr>
-        <tr data-search="project preparation dpr proposal status परियोजना तैयारी">
-          <td class="q"><b>Project preparation</b> status or proposal</td>
-          <td class="go"><a data-open="project" class="na"><span class="fno">XII ·</span> Project Preparation (soon)</a></td>
+        <tr data-search="project preparation dpr proposal परियोजना तैयारी estimate प्राक्कलन norms दर plantation वृक्षारोपण ca campa क्षतिपूर्ति सिंचित असिंचित बांस सागौन rdf rdbf anr pwc wsm smc nursery रोपणी">
+          <td class="q"><b>Prepare a project estimate (प्राक्कलन)</b> — plantation, RDF, RDBF, ANR, PWC, WSM, SMC or nursery, at norm rates</td>
+          <td class="go"><a data-open="project"><span class="fno">XII ·</span> <span class="deva">परियोजना तैयारी</span></a></td>
         </tr>
       </tbody>
     </table>
@@ -825,7 +826,7 @@ const REGISTER_LINKS = {
   gem:        "./gem-ledger.html",
   gis:        "https://72.61.174.147:8443/",   /* GIS Monitoring System on the DFO VPS (login required) */
   wildlife:   "./wildlife.html",
-  project:    ""   /* Project Preparation — not built yet */
+  project:    "https://ashishkhelwar.github.io/forest-estimate/"   /* Project Preparation — estimate website, its own repository */
 };
 
 /* Friendly names for the banner */
@@ -847,6 +848,7 @@ const REG_NAMES = {
   function saveLinks(o){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(o)); return true; }catch(e){ return false; } }
 
   let saved = loadSaved();          // per-browser overrides of the file defaults
+  if(saved.project==="") delete saved.project;   // saved while Folio XII had no link yet
   const sessionLocal = {};          // id -> blob: URL from a picked local file (never persisted)
 
   function effective(){
