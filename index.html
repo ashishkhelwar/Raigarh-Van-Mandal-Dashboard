@@ -655,6 +655,17 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
       <div class="card-foot"><a class="open" data-open="gis" target="_blank" rel="noopener">GIS Monitoring System <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </article>
 
+    <!-- 15 · Review Meeting -->
+    <article class="card" data-kind="static" data-reg="review"
+      data-search="review meeting समीक्षा बैठक मासिक monthly format प्रारूप प्रपत्र agenda एजेंडा atr कार्यवाही विवरण range officer परिक्षेत्र अधिकारी protection वन सुरक्षा">
+      <div class="spine"></div>
+      <div class="card-body">
+        <div class="folio"><span class="no">Folio XV</span><span class="badge static">Format</span></div><span class="badge new deva" style="margin:0 0 6px;display:inline-block">नया · 19.12.2026</span>
+        <h3 class="deva">मासिक समीक्षा बैठक<span class="hi">Review Meeting · एजेंडा · परिक्षेत्र प्रपत्र · वन सुरक्षा · ATR</span></h3>
+      </div>
+      <div class="card-foot"><a class="open" data-open="review" target="_blank" rel="noopener"><span class="deva">समीक्षा बैठक प्रारूप</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </article>
+
   </div>
 
   <!-- ============ FINDER TABLE ============ -->
@@ -747,6 +758,10 @@ addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()});<
           <td class="q"><b>Prepare a project estimate (प्राक्कलन)</b> — plantation, RDF, RDBF, ANR, PWC, WSM, SMC or nursery, at norm rates</td>
           <td class="go"><a data-open="project"><span class="fno">XII ·</span> <span class="deva">परियोजना तैयारी</span></a></td>
         </tr>
+        <tr data-search="review meeting समीक्षा बैठक format प्रारूप प्रपत्र agenda एजेंडा atr">
+          <td class="q">The <b>monthly review meeting (समीक्षा बैठक)</b> format — agenda, range form, protection tables, ATR</td>
+          <td class="go"><a data-open="review"><span class="fno">XV ·</span> <span class="deva">समीक्षा बैठक</span></a></td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -826,6 +841,7 @@ const REGISTER_LINKS = {
   gem:        "./gem-ledger.html",
   gis:        "https://72.61.174.147:8443/",   /* GIS Monitoring System on the DFO VPS (login required) */
   wildlife:   "./wildlife.html",
+  review:     "./review-meeting.html",
   project:    "https://ashishkhelwar.github.io/forest-estimate/"   /* Project Preparation — estimate website, its own repository */
 };
 
@@ -833,7 +849,7 @@ const REGISTER_LINKS = {
 const REG_NAMES = {
   fca:"FCA Diversion Cases", campa25:"CAMPA APO 2025-26", campa25w:"CAMPA APO 2025-26 – स्थलवार कार्य", campa26:"CAMPA APO 2026-27", campa26w:"CAMPA APO 2026-27 – प्रथम वर्ष कार्य", avifauna:"Avi Fauna Development 2026-27", campaf7:"CAMPA Form 7 and Form 14",
   regular:"Regular Head व्यय", regmon:"Regular APO 2026-27 – Project Monitor", regwork:"Regular APO 2026-27 – कार्य विवरण वार", nagarvan:"पर्यावरण वानिकी – नगर वन", plantation:"Plantation & Nursery",
-  material:"Material Purchase", court:"Court Cases", protection:"वन सुरक्षा पंजी", wildlife:"वन्यजीव डेटाबेस", production:"Production", shikayat:"शिकायत पंजी", vyay3:"व्यय-III समेकित निधि", jfmbal:"वन प्रबंधन समिति बजट", nursery:"रोपणी निगरानी", gem:"जेम पंजी", gis:"GIS Monitoring System", project:"Project Preparation"
+  material:"Material Purchase", court:"Court Cases", protection:"वन सुरक्षा पंजी", wildlife:"वन्यजीव डेटाबेस", production:"Production", shikayat:"शिकायत पंजी", vyay3:"व्यय-III समेकित निधि", jfmbal:"वन प्रबंधन समिति बजट", nursery:"रोपणी निगरानी", gem:"जेम पंजी", gis:"GIS Monitoring System", project:"Project Preparation", review:"समीक्षा बैठक प्रारूप"
 };
 
 (function(){
