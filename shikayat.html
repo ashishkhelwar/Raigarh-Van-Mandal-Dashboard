@@ -26,7 +26,7 @@ tbody tr:nth-child(even){background:var(--alt)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.tot td{font-weight:700;background:#eef3ec}
 tr.okrow td{background:rgba(46,160,90,.13)}.fs{display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px}.fs label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}.fs b{font-weight:600}
-tr.pendrow td{background:rgba(220,60,60,.12)}
+.ltr{display:block;width:max-content;margin-top:4px;color:#1f5f8b;font-weight:600}tr.pendrow td{background:rgba(220,60,60,.12)}
 .st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
 .st.ok{background:#e4f2ea;color:var(--ok)}.st.pend{background:#f8e3dc;color:var(--pend)}.st.tr{background:#f6ecd4;color:var(--tr)}.st.oth{background:#ecebe6;color:var(--soft)}
 .notes{font-size:12.5px;color:var(--soft);margin:8px 2px 0;padding-left:18px}
@@ -112,6 +112,8 @@ const LISTS=[["पी.जी.एन.","929104209"],["जनचौपाल","641
   ["सीधे प्राप्त","1282305526"],["लोक आयोग","564000304"],["आर्थिक अपराध (EOW)","719634304"],["ई-समाधान","2002787155"],["जेम (GeM)","233833200"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+// शीट के रिमार्क में लिखा Drive लिंक -> "पत्र देखें"
+const linkify=h=>h.replace(/https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view/g,u=>`<a class="ltr" href="${u}" target="_blank" rel="noopener">📎 पत्र देखें</a>`);
 $("shl").href="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/edit";
 
 function parseCSV(t){const R=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i],n=t[i+1];
@@ -182,7 +184,7 @@ function drawList(){const d=DATA[cur];if(!d){$("lst").innerHTML='<tbody><tr><td 
   $("cnt").textContent=`${rows.length} / ${d.rows.length} प्रकरण`;
   $("lst").innerHTML="<thead><tr>"+d.head.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr></thead><tbody>"+
     (rows.length?rows.map(r=>"<tr"+({ok:' class="okrow"',pend:' class="pendrow"'}[d.si>=0?statusOf(r[d.si])[1]:""]||"")+">"+r.map((c,i)=>{if(i===d.si&&c){const[s,k]=statusOf(c);return`<td><span class="st ${k}" title="${esc(c)}">${esc(s.length>40?s.slice(0,40)+"…":s)}</span></td>`}
-      return`<td>${esc(c)}</td>`}).join("")+"</tr>").join(""):'<tr><td class=msg colspan=20>कोई प्रकरण नहीं</td></tr>')+"</tbody>";
+      return`<td>${linkify(esc(c))}</td>`}).join("")+"</tr>").join(""):'<tr><td class=msg colspan=20>कोई प्रकरण नहीं</td></tr>')+"</tbody>";
 }
 $("q").oninput=drawList;
 
