@@ -26,7 +26,7 @@ tbody tr:nth-child(even){background:var(--alt)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.tot td{font-weight:700;background:#eef3ec}
 tr.okrow td{background:rgba(46,160,90,.13)}.fs{display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px}.fs label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}.fs b{font-weight:600}
-tr.mk td{background:#5b3c4a;color:#fff}
+tr.pendrow td{background:rgba(220,60,60,.12)}
 .st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
 .st.ok{background:#e4f2ea;color:var(--ok)}.st.pend{background:#f8e3dc;color:var(--pend)}.st.tr{background:#f6ecd4;color:var(--tr)}.st.oth{background:#ecebe6;color:var(--soft)}
 .notes{font-size:12.5px;color:var(--soft);margin:8px 2px 0;padding-left:18px}
@@ -110,8 +110,6 @@ const GOSWARA_GID="293133210";
 /* one tab per complaint source: [label, gid] */
 const LISTS=[["पी.जी.एन.","929104209"],["जनचौपाल","6414656"],["सी.पी.ग्राम्स","1400100139"],["शासन से प्राप्त","935952531"],
   ["सीधे प्राप्त","1282305526"],["लोक आयोग","564000304"],["आर्थिक अपराध (EOW)","719634304"],["ई-समाधान","2002787155"],["जेम (GeM)","233833200"]];
-/* दिसंबर 2026 में जोड़ी गई पंक्तियाँ — रंगीन: gid -> [पहला, अंतिम सरल क्र.]; शीट में क्रमांक बदलें तो यहाँ भी बदलें */
-const MARK={"929104209":[38,43],"6414656":[17,19],"1400100139":[14,16],"935952531":[16,17],"1282305526":[84,87]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 $("shl").href="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/edit";
@@ -124,7 +122,7 @@ const load=gid=>fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/t
   .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(parseCSV);
 
 function statusOf(s){s=String(s||"").trim();
-  if(/^निराकृत/.test(s))return["निराकृत","ok"];if(/^लंबित/.test(s))return["लंबित","pend"];
+  if(/^(निराकृत|नस्तीबद्ध)/.test(s))return["निराकृत","ok"];if(/^लंबित/.test(s))return["लंबित","pend"];
   if(/अंतरित|हंस्तातर|हस्तांतर/.test(s))return["अंतरित","tr"];return[s,"oth"]}
 
 /* ---- Goswara: header row has groups of 3 (प्राप्त/निराकृत/लंबित) per source ---- */
@@ -154,17 +152,16 @@ function buildAll(){
   LISTS.forEach(([lab,g])=>{const d=DATA[g];if(!d)return;
     const ix={no:pick(d,[/प्रकरण क्र/,/नस्ती/,/टोकन/,/रजिस्ट्रेशन/]),nm:pick(d,[/शिकायत?कर्ता/,/शिकायकर्ता/,/आवेदक/]),
       sb:pick(d,[/विषय/,/विवरण/]),dv:pick(d,[/वनमंडल का नाम/,/व\.मं\. का नाम/,/संबंधित वनमंडल/,/वनमंडल/]),rm:pick(d,[/रिमार्क/])};
-    d.rows.forEach(r=>rows.push(Object.assign([lab,r[0]||"",ix.no>=0?r[ix.no]:"",ix.nm>=0?r[ix.nm]:"",ix.sb>=0?r[ix.sb]:"",ix.dv>=0?r[ix.dv]:"",d.si>=0?r[d.si]:"",ix.rm>=0?r[ix.rm]:""],{mk:r.mk})));});
+    d.rows.forEach(r=>rows.push([lab,r[0]||"",ix.no>=0?r[ix.no]:"",ix.nm>=0?r[ix.nm]:"",ix.sb>=0?r[ix.sb]:"",ix.dv>=0?r[ix.dv]:"",d.si>=0?r[d.si]:"",ix.rm>=0?r[ix.rm]:""]));});
   DATA.all={head:["स्रोत","क्र.","प्रकरण / नस्ती क्र.","शिकायतकर्ता","विषय","वनमंडल","निराकृत/लंबित","रिमार्क"],rows,si:6};
 }
-function clean(R,g){const m=MARK[g];
+function clean(R){
   const hdr=R[0].map(c=>c.trim()); const keep=hdr.map((c,i)=>c?i:-1).filter(i=>i>=0);
   const si=keep.find(i=>/^निराकृत/.test(hdr[i]));
   const rows=R.slice(1).filter(r=>{const vals=keep.map(i=>(r[i]||"").trim()).filter(Boolean);
       if(!vals.length||!(r[keep[0]]||"").trim())return false;            // signature / blank rows
       return !vals.every(x=>/^\d{1,2}$/.test(x));})                       // column-number row
-    .map(r=>keep.map(i=>{const x=(r[i]||"").trim();return x==="VIEW"?"":x}))
-    .map(r=>{r.mk=!!m&&+r[0]>=m[0]&&+r[0]<=m[1];return r});
+    .map(r=>keep.map(i=>{const x=(r[i]||"").trim();return x==="VIEW"?"":x}));
   return{head:keep.map(i=>hdr[i]),rows,si:keep.indexOf(si)};
 }
 function drawTabs(){$("tabs").innerHTML=TABLIST().map(([l,g])=>`<button class="tab${g===cur?" on":""}" data-g="${g}">${esc(l)}<span class=c>${DATA[g]?DATA[g].rows.length:"…"}</span></button>`).join("");
@@ -184,14 +181,14 @@ function drawList(){const d=DATA[cur];if(!d){$("lst").innerHTML='<tbody><tr><td 
   const rows=d.rows.filter(r=>(!q||r.join(" ").toLowerCase().includes(q))&&(d.si<0||SEL.has(statusOf(r[d.si])[0]||"—")));
   $("cnt").textContent=`${rows.length} / ${d.rows.length} प्रकरण`;
   $("lst").innerHTML="<thead><tr>"+d.head.map(h=>`<th>${esc(h)}</th>`).join("")+"</tr></thead><tbody>"+
-    (rows.length?rows.map(r=>"<tr"+(r.mk?' class="mk"':d.si>=0&&statusOf(r[d.si])[1]==="ok"?' class="okrow"':"")+">"+r.map((c,i)=>{if(i===d.si&&c){const[s,k]=statusOf(c);return`<td><span class="st ${k}" title="${esc(c)}">${esc(s.length>40?s.slice(0,40)+"…":s)}</span></td>`}
+    (rows.length?rows.map(r=>"<tr"+({ok:' class="okrow"',pend:' class="pendrow"'}[d.si>=0?statusOf(r[d.si])[1]:""]||"")+">"+r.map((c,i)=>{if(i===d.si&&c){const[s,k]=statusOf(c);return`<td><span class="st ${k}" title="${esc(c)}">${esc(s.length>40?s.slice(0,40)+"…":s)}</span></td>`}
       return`<td>${esc(c)}</td>`}).join("")+"</tr>").join(""):'<tr><td class=msg colspan=20>कोई प्रकरण नहीं</td></tr>')+"</tbody>";
 }
 $("q").oninput=drawList;
 
 drawTabs();
 Promise.all([load(GOSWARA_GID).then(renderGoswara),
-  ...LISTS.map(([l,g])=>load(g).then(R=>{DATA[g]=clean(R,g);buildAll();drawTabs();if(g===cur||cur==="all"){fillStatus();drawList()}}))])
+  ...LISTS.map(([l,g])=>load(g).then(R=>{DATA[g]=clean(R);buildAll();drawTabs();if(g===cur||cur==="all"){fillStatus();drawList()}}))])
  .then(()=>{$("dot").className="dot live";$("src").textContent="Live · Google Sheet"})
  .catch(e=>{$("dot").className="dot err";$("src").textContent="Sheet नहीं पढ़ी जा सकी ("+e.message+")";});
 </script>
